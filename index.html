@@ -67,7 +67,7 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
   <div id="cabs"></div>
   <div class="opts"><button id="who0"></button><button id="sex"></button><button id="lang"></button><button id="skin"></button><button id="easy"></button></div>
   <p id="inst" hidden></p>
-  <p class="ver" id="ver">Version 2026-12-22.7</p>
+  <p class="ver" id="ver">Version 2026-12-23.9</p>
 </main>
 <section id="room" hidden>
   <header><button id="out"></button><b id="name"></b><div class="rt"><button id="who"></button><button id="how"></button></div></header>
@@ -94,6 +94,7 @@ const RULES = {
     'Vous pouvez aussi ne rien jouer : touchez Passer. Si vous ne pouvez pas jouer du tout, Paddy continue jusqu’à ce que vous puissiez.',
     'Au début de votre tour, vous pigez pour avoir 5 cartes. Si vous videz votre main, vous rejouez, même en discartant.',
     'Le joker s’appelle un jonquière. Il remplace n’importe quelle carte. Touchez-le, puis touchez une pile du milieu. Ceux de votre crapette sont mis de côté pour plus tard.',
+    'Celui dont la crapette montre la carte la plus basse commence.',
     'Si plus personne ne peut jouer ni discarter, la partie est nulle.',
     'Le bouton Trier, sous votre main, range vos cartes : comme elles sont pigées, de l’as au roi, ou du roi à l’as.']]
     : ['Empty your crapette and your hand before Paddy does.', [
@@ -107,6 +108,7 @@ const RULES = {
     'You may also play nothing: tap Pass. If you cannot play at all, Paddy carries on until you can.',
     'At the start of your turn you draw up to 5 cards. If you empty your hand, you play again, even by discarding.',
     'The joker is called a jonquière. It stands for any card. Tap it, then tap a middle pile. Those from your crapette are put aside for later.',
+    'Whoever\u2019s crapette shows the lowest card starts.',
     'If nobody can play or discard any more, the game is a draw.',
     'The Sort button under your hand arranges your cards: as drawn, ace to king, or king to ace.']]
 };
