@@ -51,14 +51,23 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 @keyframes pluie{from{background-position:0 0,0 0}to{background-position:0 0,-120px 320px}}
 @keyframes houle{from{background-position:0 0,0 0}to{background-position:0 0,-180px 0}}
 @media(prefers-reduced-motion:reduce){#pluie,#houle{animation:none!important}}
-#bub{position:absolute;z-index:40;top:6px;background:#efe9d6;color:#20261f;font:700 17px/1.2 var(--ui);padding:9px 15px;border-radius:19px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;text-align:center;box-shadow:0 3px 10px #0006}
+/* how thick a crapette is: you cannot count it, but you can see it */
+.pile.crp .slot{margin-bottom:calc(var(--cw)*.16 + 3px)}
+.tr{position:absolute;left:-2px;right:-2px;top:-2px;height:calc(100% + 4px + var(--cw)*.006*var(--n));border-radius:var(--r);background:repeating-linear-gradient(#e9e3cf 0 1.5px,#a39d88 1.5px 2.5px);box-shadow:0 2px 6px #0008;pointer-events:none}
+/* what Paddy says, down where the eyes are */
+#mot{position:absolute;z-index:41;left:0;right:0;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+#mot.on{opacity:1;transform:none}
+#mot span{background:#efe9d6;color:#20261f;font:700 20px/1.2 var(--ui);padding:8px 18px;border-radius:20px;box-shadow:0 3px 12px #0009;max-width:92%;text-align:center}
+#mot small{font:600 14px/1 var(--ui);opacity:.65;margin-right:8px;letter-spacing:.04em}
+@media(max-width:560px){#mot span{font-size:17px;padding:7px 14px}}
+#bub{position:absolute;z-index:40;top:6px;background:#efe9d6;color:#20261f;font:700 14px/1.2 var(--ui);padding:6px 12px;border-radius:15px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;text-align:center;box-shadow:0 3px 10px #0006}
 #bub.on{opacity:1;transform:none}
 #bub::after{content:"";position:absolute;right:16px;bottom:-9px;border:10px solid transparent;border-top-color:#efe9d6;border-bottom:0;border-right:0}
 #bub.flat::after{display:none}
-@media(max-width:560px){#bub{font-size:15px;padding:7px 12px}}
+@media(max-width:560px){#bub{font-size:13px;padding:5px 10px}}
 </style>
 <header><div class="btns"><button id="undo"></button><button id="hint" class="main"></button><button id="newg"></button><button id="jase"></button></div></header>
-<main id="table"><div id="lac"></div><div id="houle"></div><div id="pluie"></div><div id="bub"></div><div class="half" id="far"><div class="row" id="her"></div><div class="row" id="mid"></div></div><div class="half" id="near"><div class="row" id="mine"></div><div class="row" id="hand"></div></div></main>
+<main id="table"><div id="lac"></div><div id="houle"></div><div id="pluie"></div><div id="bub"></div><div id="mot"><span></span></div><div class="half" id="far"><div class="row" id="her"></div><div class="row" id="mid"></div></div><div class="half" id="near"><div class="row" id="mine"></div><div class="row" id="hand"></div></div></main>
 <div id="say"><span id="msg"></span><button id="go" hidden></button></div>
 <div class="dlg" id="end"><div class="box"><h2 id="eh"></h2><p id="ep"></p><div class="row"><button class="go" id="e1"></button><button id="e2"></button></div></div></div>
 <script>
@@ -238,11 +247,13 @@ function dit(k, sur) {
   const L = BOSS.lignes[k]; if (!L || !L.length || muet) return false;
   if (!sur && (Date.now() < apres || Math.random() > (CHANCE[k] || 0))) return false; apres = Date.now() + SILENCE; let s;
   do s = L[Math.floor(Math.random() * L.length)]; while (L.length > 1 && s === dernier); dernier = s;
-  const b = $('bub'); b.textContent = s; b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), 2400 + s.length * 60); return true;
+  const b = $('bub'), m = $('mot'); b.textContent = s; m.firstChild.innerHTML = '<small>' + BOSS.nom.toUpperCase() + '</small>'; m.firstChild.appendChild(document.createTextNode(s)); ouMot();
+  b.classList.add('on'); m.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(() => { b.classList.remove('on'); m.classList.remove('on'); }, 3600 + s.length * 70); return true;
 }
-const chieux = () => { clearTimeout(suiteT); if (!dit('marde')) return; const x = mem('player-sex', ''); if (x) suiteT = setTimeout(() => dit(x === 'f' ? 'chieuse' : 'chieux', true), 2300); };
+const ouMot = () => { const h = $('hand'), m = $('mot'); m.style.top = Math.max(0, h.offsetTop - m.offsetHeight - 6) + 'px'; };   // just above your hand
+const chieux = () => { clearTimeout(suiteT); if (!dit('marde')) return; const x = mem('player-sex', ''); if (x) suiteT = setTimeout(() => dit(x === 'f' ? 'chieuse' : 'chieux', true), 3000); };
 const jaseBtn = () => { $('jase').textContent = fr ? (muet ? 'Paddy : muet' : 'Paddy : jase') : (muet ? 'Paddy: quiet' : 'Paddy: talks'); };
-$('jase').onclick = () => { muet = !muet; try { localStorage.setItem('lacrapette-muet', muet ? '1' : '0'); } catch (e) {} if (muet) $('bub').classList.remove('on'); jaseBtn(); }; jaseBtn();
+$('jase').onclick = () => { muet = !muet; try { localStorage.setItem('lacrapette-muet', muet ? '1' : '0'); } catch (e) {} if (muet) { $('bub').classList.remove('on'); $('mot').classList.remove('on'); } jaseBtn(); }; jaseBtn();
 
 // ---------- the lake ----------
 // Drawn to the size of the table. sc is the height of the strip of sky and far shore above Paddy's cards; the horizon sits inside it.
@@ -308,12 +319,12 @@ let S, hist = [], busy = false, tick = null, pick = null, note = '', sure = fals
 const html = (c, at, cls) => joker(c) ? `<div class="card jk ${cls || ''}" data-c="${c}" ${at}><span class="i">JOKER</span><span class="c">\u2605\uFE0E</span></div>` : CARDS.html(c, at, cls);
 const save = () => { try { localStorage.setItem('lacrapette-pige', JSON.stringify(S)); } catch (e) {} };
 function draw() {
-  const SC = innerHeight < 500 ? 0 : Math.round(Math.max(96, Math.min(160, innerHeight * .18)));   // the strip of sky and far shore
+  const SC = innerHeight < 500 ? 0 : Math.round(innerHeight < 720 ? Math.max(72, innerHeight * .13) : Math.max(96, Math.min(160, innerHeight * .18)));   // the strip of sky and far shore
   const W = innerWidth - 22, H = innerHeight - $('table').getBoundingClientRect().top - 70 - SC, g = Math.max(5, Math.min(11, innerWidth * .013)), two = innerWidth >= 900 && innerWidth > innerHeight, 
     // every card in the discard piles shows its rank, so a run can be planned; long piles close up a little, then the cards shrink
     len = k => Math.max(3, ...S.p[k].dis.map(x => x.length)), step = n => n < 7 ? .44 : Math.max(.34, .44 - (n - 6) * .025), L0 = len(0), L1 = len(1), s0 = step(L0), s1 = step(L1),
     mine = 1.4 + s0 * (L0 - 1), hers = 1.4 + s1 * (L1 - 1), low = innerHeight < 500, KP = .86, KS = .64,   // on its side: how large the discard piles and Paddy's cards are next to your hand
-    cw = Math.max(38, two ? Math.min(150, (W - 72 - 7 * g) / (6 + 4 * KP), (H - (low ? 48 : 72)) / (KS * hers + KP * mine), (H - (low ? 60 : 150)) / 3.4) : Math.min(128, (W - 11 * g) / 6.5, (H - 220) / (.62 * hers + 1.4 + mine + 1.4))), small = cw * (two ? KS : .62), pw = cw * KP, t = $('table').style;
+    cw = Math.max(38, two ? Math.min(150, (W - 72 - 7 * g) / (6 + 4 * KP), (H - (low ? 48 : 88)) / (KS * hers + KP * mine), (H - (low ? 60 : 150)) / 3.4) : Math.min(128, (W - 11 * g) / 6.5, (H - 250) / (.62 * hers + 1.4 + mine + 1.4))), small = cw * (two ? KS : .62), pw = cw * KP, t = $('table').style;
   $('table').classList.toggle('two', two); $('table').classList.toggle('low', two && low); t.setProperty('--small', small + 'px'); t.setProperty('--pw', pw + 'px');
   t.setProperty('--cw', cw + 'px'); t.setProperty('--big', cw + 'px'); t.setProperty('--gap', g + 'px'); t.setProperty('--f0', Math.min(.38, s0 - .06)); t.setProperty('--f1', Math.min(.38, s1 - .06));
   const me = S.turn === 0 && !S.over, sel = me && pick, okTo = b => sel && can(S, sel, b);
@@ -321,7 +332,7 @@ function draw() {
   const fan = (x, at, w, step) => { return x.map((c, k) => html(c, `${at} style="top:${k * w * step}px"`)).join(''); };
   const side = (p, k, w) => { const n = k ? 'o' : '', at = (ty, i) => `data-t="${n + ty}" data-i="${i}"`,
     jok = p.jok.length ? slot(n + 'jok', 0, p.jok.map((c, i) => html(c, `${at('jok', 0)} style="left:${i * (k ? w : cw) * .16}px"`, sel && sel.c === c ? 'pick' : '')).join(''), `<em>${T.jok}</em>`) : '';
-    const crap = slot(n + 'cr', 0, (p.cr.length > 1 ? CARDS.back(at('cr', 0), k ? 'two' : '') : '') + (p.cr.length ? html(top(p.cr), at('cr', 0)) : ''), `<em>${T.cr}</em>`),
+    const crap = slot(n + 'cr', 0, (p.cr.length > 1 ? `<div class="tr" style="--n:${Math.min(26, p.cr.length - 1)}"></div>` + CARDS.back(at('cr', 0), k ? 'two' : '') : '') + (p.cr.length ? html(top(p.cr), at('cr', 0)) : ''), `<em>${T.cr}</em>`).replace('class="pile', 'class="pile crp'),
       who = k ? `<div class="who">${T.her}<br><small>${T.inhand(p.hand.length)}</small></div>` : '',
       dis = p.dis.map((x, i) => slot(n + 'dis', i, fan(x, at('dis', i), w, k ? s1 : s0), '', !k && okTo({ t: 'dis', i }), `style="padding-bottom:${w * (k ? s1 : s0) * ((k ? L1 : L0) - 1)}px"`)).join('');
     if (!two) return who + crap + '<div class="sp"></div>' + dis + (jok ? '<div class="sp"></div>' + jok : '');
@@ -331,7 +342,7 @@ function draw() {
   $('her').innerHTML = side(S.p[1], 1, small); $('mine').innerHTML = side(S.p[0], 0, two ? pw : cw);
   const n = S.mid.length + 2; let mw = Math.min(cw, (W - 20 - (n + 2) * g) / (n + .1));
   if (two) {   // the middle piles fill the space between the two players, in as many rows as keeps them largest
-    const th = Math.min(H - 14, 5.6 * cw + 130), fw = W - 48 - cw - 4 * pw - 3 * g, left = th - 40 - small * 1.4 - cw * 1.4 - (low ? 34 : 58); t.setProperty('--th', th + SC + 'px'); mw = 0;
+    const th = Math.min(H - 14, 5.6 * cw + 130), fw = W - 48 - cw - 4 * pw - 3 * g, left = th - 40 - small * 1.4 - cw * 1.56 - (low ? 34 : 58); t.setProperty('--th', th + SC + 'px'); mw = 0;
     for (let c = 1; c <= n; c++) mw = Math.max(mw, Math.min(cw, (fw - 8 - (c - 1) * g) / c, (left / Math.ceil(n / c) - (low ? 22 : 40)) / 1.4)); mw = Math.max(mw, 30);
   }
   $('mid').style.setProperty('--cw', mw + 'px'); $('mid').style.setProperty('--nx', Math.max(11, Math.min(23, mw * .27)) + 'px');
@@ -345,6 +356,7 @@ function draw() {
   t.paddingTop = 8 + SC + 'px'; const tb = $('table'), bub = $('bub'); lac(tb.clientWidth, tb.clientHeight, SC);
   if (SC) { bub.classList.remove('flat'); bub.style.right = Math.max(8, tb.clientWidth - pad.x + 34 * pad.s) + 'px'; bub.style.left = ''; bub.style.maxWidth = Math.max(150, pad.x - 44 * pad.s - 8) + 'px'; }
   else { bub.classList.add('flat'); bub.style.right = '12px'; bub.style.maxWidth = '70%'; }
+  ouMot();
 }
 // new cards come from the pige
 function deck(cards) { const r = document.querySelector('[data-t="pige"]')?.getBoundingClientRect(), o = {}; if (r) cards.forEach(c => { o[c] = r; }); return o; }
