@@ -44,6 +44,13 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 .g-crapette header{background:#262c29;margin:0;max-width:none}
 .g-crapette #table{background:transparent;border:0!important;margin:0;isolation:isolate}
 #lac{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}#lac svg{display:block}
+#pluie,#houle{position:absolute;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 5s}
+#pluie{top:0;background-image:linear-gradient(#0c0f0d8c,#0c0f0d4a 30%,#0c0f0d26),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160'%3E%3Cg stroke='%23dfe3d6' stroke-width='1.2' stroke-linecap='round' opacity='.42'%3E%3Cpath d='M22 8l-9 24M61 2l-8 21M98 14l-10 26M40 52l-9 24M84 60l-8 21M112 86l-9 24M16 96l-8 22M58 104l-10 26M94 122l-8 21M34 134l-7 18M72 40l-6 16'/%3E%3C/g%3E%3C/svg%3E");animation:pluie .55s linear infinite}
+#houle{background-image:linear-gradient(#20261fa8,#20261f70 70px,#20261f26 160px,#20261f00 260px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='54'%3E%3Cg stroke='%23b9bcab' stroke-width='1.3' stroke-linecap='round' opacity='.34' fill='none'%3E%3Cpath d='M8 9q7 -4 14 0M70 5q6 -4 12 0M128 12q8 -5 16 0M34 27q7 -4 14 0M98 30q6 -4 12 0M150 34q7 -4 14 0M12 44q8 -5 16 0M64 47q6 -4 12 0M118 46q7 -4 14 0'/%3E%3C/g%3E%3C/svg%3E");animation:houle 7s linear infinite}
+#table.pleut #pluie,#table.pleut #houle{opacity:1}
+@keyframes pluie{from{background-position:0 0,0 0}to{background-position:0 0,-120px 320px}}
+@keyframes houle{from{background-position:0 0,0 0}to{background-position:0 0,-180px 0}}
+@media(prefers-reduced-motion:reduce){#pluie,#houle{animation:none!important}}
 #bub{position:absolute;z-index:40;top:6px;background:#efe9d6;color:#20261f;font:700 17px/1.2 var(--ui);padding:9px 15px;border-radius:19px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;text-align:center;box-shadow:0 3px 10px #0006}
 #bub.on{opacity:1;transform:none}
 #bub::after{content:"";position:absolute;right:16px;bottom:-9px;border:10px solid transparent;border-top-color:#efe9d6;border-bottom:0;border-right:0}
@@ -51,7 +58,7 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 @media(max-width:560px){#bub{font-size:15px;padding:7px 12px}}
 </style>
 <header><div class="btns"><button id="undo"></button><button id="hint" class="main"></button><button id="newg"></button><button id="jase"></button></div></header>
-<main id="table"><div id="lac"></div><div id="bub"></div><div class="half" id="far"><div class="row" id="her"></div><div class="row" id="mid"></div></div><div class="half" id="near"><div class="row" id="mine"></div><div class="row" id="hand"></div></div></main>
+<main id="table"><div id="lac"></div><div id="houle"></div><div id="pluie"></div><div id="bub"></div><div class="half" id="far"><div class="row" id="her"></div><div class="row" id="mid"></div></div><div class="half" id="near"><div class="row" id="mine"></div><div class="row" id="hand"></div></div></main>
 <div id="say"><span id="msg"></span><button id="go" hidden></button></div>
 <div class="dlg" id="end"><div class="box"><h2 id="eh"></h2><p id="ep"></p><div class="row"><button class="go" id="e1"></button><button id="e2"></button></div></div></div>
 <script>
@@ -59,24 +66,18 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 const { shuffle, glide, nope, hint, clear, touch, GLIDE, $ } = CARDS, fr = KIT.lang === 'fr', RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 // ---------- the tables ----------
 // One entry for each boss: Paddy first, then his brothers and sisters. To add one, add an entry: a name, a place, what they say, their house rules.
-// Lines marked "de Claude" are stand-ins until the family sends the real ones.
+// Only lines the family remembers go here. He says each one now and then, never every time, and stays quiet in between.
 const TABLES = [
   { id: 'paddy', nom: 'Paddy', lieu: 'lac',
     regles: { jonquiereDeCote: true, passer: 'toujours' },   // Patrick's rules; the game below still plays these, whatever is written here
     lignes: {
       cochon: ['Maudit cochon!'],                       // you make a good move
       roi: ['Maudit gros beu!'],                        // a king turns up on a crapette
-      jonq: ['Ah ben, un jonquière, hein!'],            // a jonquière shows up
+      jonq: ['Ah ben, un jonquière!'],            // a jonquière shows up
       marde: ['Ça sent \u2019a marde!'],                // someone keeps playing
       chieux: ['Yé chieux!'], chieuse: ['È chieuse!'],
       gagne: ['I drink to that.'],                      // Paddy wins
-      perd: ['Maudit cochon!'],                         // you win
-      jase: ['Prends ton temps, on est ben.', 'Regarde donc ta crapette, toé.'],   // de Claude
-      as: ['Encore un as! Où c\u2019est que tu les prends?'],   // de Claude: you start a pile with an ace
-      lent: ['Dors-tu?', 'Prends ton temps, on est ben.'],   // de Claude
-      rien: ['J\u2019ai rien. Rien pantoute. Ris pas.'],    // de Claude
-      fier: ['Pas pire, hein?'],                        // de Claude
-      muet: ['Correct, correct, je dis pus rien.']      // de Claude
+      perd: ['Maudit cochon!']                          // you win
     } }
 ];
 const BOSS = TABLES[0];
@@ -230,55 +231,84 @@ function best(s0, must, most = 160, ms = 550) {
 
 // ---------- Paddy talks ----------
 const mem = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
-let muet = mem('lacrapette-muet', '') === '1', dernier = '', bubT = null, suiteT = null, lentT = null, run = { who: -1, cr: 0, again: 0 };
-function dit(k, force) {
-  const L = BOSS.lignes[k]; if (!L || !L.length || (muet && !force)) return; let s;
+let muet = mem('lacrapette-muet', '') === '1', dernier = '', bubT = null, suiteT = null, run = { who: -1, cr: 0, again: 0 };
+// He does not answer every event: each kind of line has its own chance, and after speaking he keeps quiet for a good while.
+const CHANCE = { cochon: .45, roi: .5, jonq: .3, marde: .55 }, SILENCE = 50000; let apres = 0;
+function dit(k, sur) {
+  const L = BOSS.lignes[k]; if (!L || !L.length || muet) return false;
+  if (!sur && (Date.now() < apres || Math.random() > (CHANCE[k] || 0))) return false; apres = Date.now() + SILENCE; let s;
   do s = L[Math.floor(Math.random() * L.length)]; while (L.length > 1 && s === dernier); dernier = s;
-  const b = $('bub'); b.textContent = s; b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), 2400 + s.length * 60);
+  const b = $('bub'); b.textContent = s; b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), 2400 + s.length * 60); return true;
 }
-const chieux = () => { dit('marde'); clearTimeout(suiteT); const x = mem('player-sex', ''); if (x) suiteT = setTimeout(() => dit(x === 'f' ? 'chieuse' : 'chieux'), 2300); };
-const attend = () => { clearTimeout(lentT); if (S && S.turn === 0 && !S.over) lentT = setTimeout(() => { if (S.turn === 0 && !S.over && !busy) { dit('lent'); attend(); } }, 32000); };
+const chieux = () => { clearTimeout(suiteT); if (!dit('marde')) return; const x = mem('player-sex', ''); if (x) suiteT = setTimeout(() => dit(x === 'f' ? 'chieuse' : 'chieux', true), 2300); };
 const jaseBtn = () => { $('jase').textContent = fr ? (muet ? 'Paddy : muet' : 'Paddy : jase') : (muet ? 'Paddy: quiet' : 'Paddy: talks'); };
-$('jase').onclick = () => { muet = !muet; try { localStorage.setItem('lacrapette-muet', muet ? '1' : '0'); } catch (e) {} if (muet) dit('muet', true); jaseBtn(); }; jaseBtn();
+$('jase').onclick = () => { muet = !muet; try { localStorage.setItem('lacrapette-muet', muet ? '1' : '0'); } catch (e) {} if (muet) $('bub').classList.remove('on'); jaseBtn(); }; jaseBtn();
 
 // ---------- the lake ----------
 // Drawn to the size of the table. sc is the height of the strip of sky and far shore above Paddy's cards; the horizon sits inside it.
-let lacKey = '', pad = { x: 0, s: 0 };
+let lacKey = '', pad = { x: 0, s: 0 }, orignal = Math.random() < .3, pleut = false, pluieT = null;
 function lac(W, H, sc) {
-  const key = [W, H, sc].join(); if (key === lacKey) return; lacKey = key;
+  const key = [W, H, sc, orignal].join(); if (key === lacKey) return; lacKey = key;
   if (!sc) { $('lac').innerHTML = ''; return; }
-  const hz = Math.round(sc * .66), land = W > H * 1.1, cx = W * (land ? .62 : .5), mh = hz * .5, mw = Math.min(W * .9, mh * 6.2), f = n => n.toFixed(1);
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const mount = (cx, mh, mw, fill) => { const P = (a, b) => f(cx + mw * a) + ' ' + f(hz - mh * b);
-    return `<path d="M${P(-.62, 0)} Q${P(-.2, .06)} ${P(0, .84)} Q${P(.05, 1.02)} ${P(.14, .92)} Q${P(.2, .8)} ${P(.27, .85)} Q${P(.34, .92)} ${P(.4, .72)} Q${P(.5, .28)} ${P(.68, 0)}Z" fill="${fill}"/>`; };
-  let wall = `<path d="M-10 ${hz + 1}`; for (let x = -10; x < W + 12;) { const h = 5 + rnd() * 6, w = 7 + rnd() * 4; wall += ` L${f(x)} ${f(hz - h * .35)} L${f(x + w / 2)} ${f(hz - h)} L${f(x + w)} ${f(hz - h * .35)}`; x += w; } wall += ` L${W + 10} ${hz + 1}Z" fill="#161c16"/>`;
-  const shore = mount(cx - W * .42, mh * .5, mw * 1.15, '#555c50') + mount(cx + W * .3, mh * .66, mw * 1.05, '#3e463c') + mount(cx, mh, mw, 'url(#lm)') + wall, rh = mh * 1.9;
+  const hz = Math.round(sc * .66), land = W > H * 1.1, cx = W * (land ? .6 : .52), mh = hz * .5, mw = Math.min(W * .9, mh * 6.2), f = n => n.toFixed(1), k = sc / 120;
+  $('houle').style.top = hz + 'px';
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // one old mountain: a long hollow slope on the left, the top, a dip, a small hump
+  const SEG = [[[-.62, 0], [-.2, .06], [0, .84]], [[0, .84], [.05, 1.02], [.14, .92]], [[.14, .92], [.2, .8], [.27, .85]], [[.27, .85], [.34, .92], [.4, .72]], [[.4, .72], [.5, .28], [.68, 0]]];
+  const mount = (cx, mh, mw, fill, rag) => { let d = '', tips = '';
+    SEG.forEach(([a, b, c], n) => { for (let i = n ? 1 : 0; i <= 10; i++) { const t = i / 10, u = 1 - t, x = cx + mw * (u * u * a[0] + 2 * t * u * b[0] + t * t * c[0]), y = hz - mh * (u * u * a[1] + 2 * t * u * b[1] + t * t * c[1]);
+      d += (d ? ' L' : 'M') + f(x) + ' ' + f(y); if (rag && rnd() < .8) { const h = (1.5 + rnd() * 3.5) * k, w = (1.6 + rnd() * 1.6) * k, l = (rnd() - .5) * w; tips += `M${f(x - w)} ${f(y + 1.5)} L${f(x + l)} ${f(y - h)} L${f(x + w)} ${f(y + 1.5)}Z`; } } });
+    return `<path d="${d}Z${tips}" fill="${fill}"/>`; };
+  // a forest the winters have been through: thin spires of every height, tops snapped off, some leaning, dead ones still standing
+  const bois = (x0, x1, base, lo, hi, fill, snags) => { let d = '', mort = '';
+    for (let x = x0; x < x1;) { const w = (4 + rnd() * 5) * k, r = rnd(), h = (lo + (hi - lo) * Math.pow(rnd(), 2.2)) * k, l = rnd() < .22 ? (rnd() - .5) * w * 1.6 : 0, m = x + w / 2;
+      if (r < .14) d += `M${f(x)} ${f(base)} L${f(m + l * .5 - w * .2)} ${f(base - h * .55)} L${f(m + l * .5 + w * .25)} ${f(base - h * .62)} L${f(x + w)} ${f(base)}Z`;
+      else if (r < .22) d += `M${f(x)} ${f(base)} L${f(m)} ${f(base - h * .25)} L${f(x + w)} ${f(base)}Z`;
+      else d += `M${f(x)} ${f(base)} L${f(m - w * .18)} ${f(base - h * .5)} L${f(m + l)} ${f(base - h)} L${f(m + w * .18)} ${f(base - h * .5)} L${f(x + w)} ${f(base)}Z`;
+      if (snags && rnd() < .07) { const sh = (hi * (.75 + rnd() * .45)) * k, sl = (rnd() - .5) * 5 * k; mort += `M${f(m)} ${f(base)} L${f(m + sl)} ${f(base - sh)}M${f(m + sl * .5)} ${f(base - sh * .5)} l${f(3 * k)} ${f(-2.5 * k)}M${f(m + sl * .7)} ${f(base - sh * .7)} l${f(-2.6 * k)} ${f(-2 * k)}`; }
+      x += w * (.55 + rnd() * .6); }
+    return `<path d="${d}" fill="${fill}"/>` + (mort ? `<path d="${mort}" fill="none" stroke="#6d6e62" stroke-width="${f(Math.max(1, 1.2 * k))}" stroke-linecap="round"/>` : ''); };
+  // a point of rock on the side away from Paddy, with a few big trees, a dead one, and a trunk fallen into the lake
+  const side = land ? 1 : -1, ex = land ? W : 0, pw = W * (land ? .2 : .3), X = t => ex - side * pw * t;
+  const roc = `<path d="M${f(X(-.05))} ${hz + 3} L${f(X(-.05))} ${f(hz - 9 * k)} L${f(X(.2))} ${f(hz - 11 * k)} L${f(X(.42))} ${f(hz - 6 * k)} L${f(X(.6))} ${f(hz - 7 * k)} L${f(X(.8))} ${f(hz - 2.5 * k)} L${f(X(1))} ${hz + 1} L${f(X(1.02))} ${hz + 3}Z" fill="#3b3d36"/><path d="M${f(X(.2))} ${f(hz - 11 * k)} L${f(X(.42))} ${f(hz - 6 * k)} L${f(X(.36))} ${f(hz - 2 * k)} L${f(X(.16))} ${f(hz - 4 * k)}Z M${f(X(.6))} ${f(hz - 7 * k)} L${f(X(.8))} ${f(hz - 2.500 * k)} L${f(X(.7))} ${f(hz - .5 * k)}Z" fill="#5d5f54"/>`;
+  const a0 = Math.min(X(-.05), X(.62)), a1 = Math.max(X(-.05), X(.62));
+  const chicot = (x, h, l) => `<path d="M${f(x)} ${f(hz - 6 * k)} L${f(x + l)} ${f(hz - h)}M${f(x + l * .45)} ${f(hz - h * .5)} l${f(6 * k)} ${f(-4 * k)}M${f(x + l * .7)} ${f(hz - h * .72)} l${f(-5 * k)} ${f(-3.5 * k)}M${f(x + l * .3)} ${f(hz - h * .34)} l${f(-4 * k)} ${f(-2 * k)}" fill="none" stroke="#77786b" stroke-width="${f(1.6 * k)}" stroke-linecap="round"/>`;
+  const tombe = `<path d="M${f(X(.74))} ${f(hz - 3 * k)} L${f(X(1.42))} ${f(hz + 2.5 * k)}M${f(X(1.05))} ${f(hz - .4 * k)} l${f(-side * 4 * k)} ${f(-6 * k)}M${f(X(1.22))} ${f(hz + 1 * k)} l${f(-side * 3 * k)} ${f(-4.5 * k)}" fill="none" stroke="#85867a" stroke-width="${f(1.8 * k)}" stroke-linecap="round"/>`;
+  const pointe = bois(a0, a1, hz - 6 * k, 20, hz * .92 / k, '#141a14', false) + roc + chicot(X(.5), hz * .8, side * 5 * k) + chicot(X(.08), hz * .62, -side * 3 * k) + tombe;
+  // sometimes a moose stands in the shallows of the far shore
+  const ms = hz * .0042, mx = W * (land ? .46 : .5), my = hz + 1.5;
+  const elan = orignal ? `<g transform="translate(${f(mx)} ${f(my)}) scale(${(side * -ms).toFixed(4)} ${ms.toFixed(4)})" fill="#10140f"><path d="M-30 -38 Q-22 -50 -8 -46 Q10 -45 22 -42 Q35 -40 36 -30 L36 -22 Q20 -16 0 -18 Q-20 -16 -32 -24Z"/><path d="M-28 -42 L-44 -47 L-62 -41 Q-71 -37 -69 -30 L-58 -29 L-50 -34 L-40 -29 L-30 -24Z"/><path d="M-47 -46 q-5 -15 -18 -14 q7 4 7 13Z M-43 -47 q4 -15 17 -16 q-6 5 -6 14Z M-50 -32 l-2 9 l5 -7Z"/><path d="M-24 -20 L-26 0 M-14 -19 L-13 0 M22 -20 L20 0 M31 -22 L33 0" stroke="#10140f" stroke-width="5" fill="none"/></g>` : '';
+  const loin = mount(cx - W * .7, mh * .36, mw * 1.5, '#6a7063') + mount(cx + W * .62, mh * .4, mw * 1.3, '#62685c') + mount(cx - W * .42, mh * .5, mw * 1.15, '#555c50') + mount(cx + W * .3, mh * .66, mw * 1.05, '#3e463c');
+  const shore = loin + mount(cx, mh, mw, 'url(#lm)', true) + bois(-10, W + 12, hz + 1, 5, 19, '#161c16', true) + `<rect x="0" y="${hz - 1}" width="${W}" height="3" fill="#161c16"/>` + elan + pointe, rh = mh * 1.9;
   let rip = ''; for (let i = 0; i < W / 110 + 3; i++) { const x = rnd() * W, y = hz + rh * .6 + rnd() * (H - hz - rh * .6), l = 40 + rnd() * 80; rip += `<path d="M${f(x)} ${f(y)}h${f(l)}"/>`; }
-  // Paddy in his chaloupe, seen from behind, the bow toward the top left
+  // Paddy in his chaloupe, seen from behind, the bow toward the top left. The chaloupe has seen a few seasons.
   const s = sc / 250, px = W * (land ? .2 : .74), py = hz + 36 * s + 10; pad = { x: px, s };
   const an = '#2c3a29', an2 = '#212c1f', an3 = '#364532';
   const man = `<g transform="translate(${f(px)} ${f(py)}) scale(${s.toFixed(3)})"><path d="M-104 -30 Q-40 22 40 34 L92 -6 Q60 30 -20 26 Q-80 10 -104 -30Z" fill="#0b0e0b" opacity=".6"/><path d="M-100 -52 Q-40 -8 40 2 L84 -34 Q10 -70 -100 -52Z" fill="#2b2a24"/><path d="M-62 -40 L-34 -58" stroke="#59544a" stroke-width="7"/><path d="M14 -6 L58 -42" stroke="#59544a" stroke-width="8"/><path d="M84 -34 Q10 -70 -100 -52" fill="none" stroke="#8f8976" stroke-width="4"/>
 <path d="M-176 -150 Q-196 -70 -186 -14" fill="none" stroke="#c9cbb8" stroke-width="1.5" opacity=".7"/><g fill="none" stroke="#c9cbb8"><ellipse cx="-186" cy="-12" rx="12" ry="3" stroke-width="1.8" opacity=".6"/><ellipse cx="-186" cy="-12" rx="26" ry="6.500" stroke-width="1.5" opacity=".38"/><ellipse cx="-186" cy="-12" rx="44" ry="11" stroke-width="1.2" opacity=".22"/><ellipse cx="-186" cy="-12" rx="66" ry="16" opacity=".12"/></g>
 <path d="M-56 -64 L-176 -150" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/><path d="M-40 -10 Q-50 -80 -30 -96 Q-8 -108 16 -98 Q38 -84 32 -10Z" fill="${an}"/><path d="M6 -100 Q12 -60 8 -10" fill="none" stroke="${an2}" stroke-width="2.5"/><path d="M16 -98 Q38 -84 32 -10 L20 -10 Q26 -70 16 -98Z" fill="${an2}"/><path d="M-34 -94 Q-8 -80 20 -94 Q12 -110 -8 -110 Q-28 -110 -34 -94Z" fill="${an3}"/><path d="M-34 -86 Q-52 -82 -56 -64" fill="none" stroke="${an2}" stroke-width="15" stroke-linecap="round"/><circle cx="-57" cy="-63" r="6.500" fill="#d3a888"/>
 <rect x="-16" y="-108" width="16" height="10" fill="#c99c7c"/><circle cx="-10" cy="-120" r="17" fill="#d3a888"/><ellipse cx="-3" cy="-117" rx="12" ry="14" fill="#e6e5dc"/><path d="M-27 -122 q-6 4 -3 10 q5 2 7 -3Z" fill="#d3a888"/><circle cx="-22" cy="-116" r="4.200" fill="#c99c7c"/><path d="M-29 -117 Q-30 -140 -10 -140 Q10 -140 9 -115 Q-8 -112 -29 -117Z" fill="#4a463a"/><path d="M-28 -124 Q-40 -126 -44 -120 Q-36 -117 -27 -118Z" fill="#39362c"/>
-<path d="M-100 -52 Q-40 -8 40 2 L36 30 Q-40 22 -92 -32Z" fill="#59544a"/><path d="M40 2 L84 -34 L78 -6 L36 30Z" fill="#48443b"/><path d="M-100 -52 Q-40 -8 40 2 L84 -34" fill="none" stroke="#8c8672" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-94 -40 Q-40 6 38 16" fill="none" stroke="#4c483d" stroke-width="2.2"/></g>`;
+<path d="M-100 -52 Q-40 -8 40 2 L36 30 Q-40 22 -92 -32Z" fill="#59544a"/><path d="M-58 -16 L-30 -4 L-32 12 L-56 0Z" fill="#6b6557"/><path d="M-10 4 L14 8 L13 20 L-10 16Z" fill="#474339"/><path d="M40 2 L84 -34 L78 -6 L36 30Z" fill="#48443b"/><path d="M-100 -52 Q-40 -8 40 2 L84 -34" fill="none" stroke="#8c8672" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-70 -34 l10 8 M-6 -4 l12 2 M52 -8 l9 -8" stroke="#5f5a4d" stroke-width="5" stroke-linecap="round"/><path d="M-94 -40 Q-40 6 38 16" fill="none" stroke="#4c483d" stroke-width="2.2"/><path d="M-80 -18 Q-36 14 30 24" fill="none" stroke="#403c33" stroke-width="1.6"/></g>`;
   $('lac').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>
 <linearGradient id="ls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262c29"/><stop offset=".6" stop-color="#474e46"/><stop offset="1" stop-color="#84866f"/></linearGradient>
 <linearGradient id="ll" gradientUnits="userSpaceOnUse" x1="0" y1="${hz}" x2="0" y2="${hz + 520}"><stop offset="0" stop-color="#77795f"/><stop offset=".1" stop-color="#474d42"/><stop offset=".3" stop-color="#262c26"/><stop offset="1" stop-color="#151915"/></linearGradient>
 <linearGradient id="lm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b342a"/><stop offset="1" stop-color="#1b221b"/></linearGradient>
 <linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
-<filter id="lb" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation=".6 1.6"/></filter><mask id="lk"><rect x="0" y="${hz}" width="${W}" height="${f(rh)}" fill="url(#lf)"/></mask></defs>
+<filter id="lb" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation=".6 1.6"/></filter><mask id="lk"><rect x="0" y="${hz}" width="${W}" height="${f(Math.max(rh, hz))}" fill="url(#lf)"/></mask></defs>
 <rect width="${W}" height="${hz + 4}" fill="url(#ls)"/>${shore}<rect y="${hz}" width="${W}" height="${H - hz}" fill="url(#ll)"/>
 <g mask="url(#lk)"><g transform="translate(0 ${2 * hz}) scale(1 -1)" opacity=".8" filter="url(#lb)">${shore}</g></g><path d="M0 ${hz + .5}h${W}" stroke="#8d907c" opacity=".5"/>
 <g stroke="#9a9d8a" stroke-width="1.2" stroke-linecap="round" opacity=".16">${rip}</g>${man}</svg>`;
 }
+// When it pours it is rough. It comes without warning, lasts a while, and goes. Paddy keeps fishing.
+function pluie(on) { pleut = !!on; $('table').classList.toggle('pleut', pleut); clearTimeout(pluieT); if (pleut) pluieT = setTimeout(() => pluie(false), 55000 + Math.random() * 60000); }
+const meteo = () => { if (!pleut && Math.random() < .035) pluie(true); };
 
 // ---------- drawing ----------
 let S, hist = [], busy = false, tick = null, pick = null, note = '', sure = false;
 const html = (c, at, cls) => joker(c) ? `<div class="card jk ${cls || ''}" data-c="${c}" ${at}><span class="i">JOKER</span><span class="c">\u2605\uFE0E</span></div>` : CARDS.html(c, at, cls);
 const save = () => { try { localStorage.setItem('lacrapette-pige', JSON.stringify(S)); } catch (e) {} };
 function draw() {
-  const SC = innerHeight < 500 ? 0 : Math.round(Math.max(84, Math.min(innerWidth >= 900 && innerWidth > innerHeight ? 150 : 132, innerHeight * .15)));   // the strip of sky and far shore
+  const SC = innerHeight < 500 ? 0 : Math.round(Math.max(96, Math.min(160, innerHeight * .18)));   // the strip of sky and far shore
   const W = innerWidth - 22, H = innerHeight - $('table').getBoundingClientRect().top - 70 - SC, g = Math.max(5, Math.min(11, innerWidth * .013)), two = innerWidth >= 900 && innerWidth > innerHeight, 
     // every card in the discard piles shows its rank, so a run can be planned; long piles close up a little, then the cards shrink
     len = k => Math.max(3, ...S.p[k].dis.map(x => x.length)), step = n => n < 7 ? .44 : Math.max(.34, .44 - (n - 6) * .025), L0 = len(0), L1 = len(1), s0 = step(L0), s1 = step(L1),
@@ -327,7 +357,7 @@ function begin(say = '') { if (run.who !== S.turn) run = { who: S.turn, cr: 0, a
     if (S.turn === 0 || both) note = both ? T.both : T.stop; draw();
     tick = setTimeout(() => { if (S !== now) return; if (both) { redeal(S); return begin(); } const k = S.turn; S.turn = 1 - k; begin(k ? T.herstop : T.stop); }, both || S.turn === 0 ? 2000 : 900); return;
   }
-  if (S.turn === 1) paddy(); else attend();
+  if (S.turn === 1) paddy(); else meteo();
 }
 function act(a, b, from) {
   const who = S.turn, c0 = cardOf(S, a), t0 = S.p.map(p => top(p.cr)), j0 = S.p.map(p => p.jok.length);
@@ -335,8 +365,8 @@ function act(a, b, from) {
   // what Paddy has to say about it
   const roi = S.p.some((p, k) => { const t = top(p.cr); return t != null && t !== t0[k] && !joker(t) && rank(t) === 12; }), jq = joker(c0) || S.p.some((p, k) => p.jok.length > j0[k]);
   if (a.t === 'cr') run.cr++; if (r === 'again') run.again++;
-  if (r !== 'win') { if (who === 0 && r === 'again' && run.again > 1) chieux(); else if (roi) dit('roi'); else if (jq) dit('jonq'); else if (who === 0 && (r === 'again' || (a.t === 'cr' && run.cr > 1))) dit('cochon'); else if (who === 1 && a.t === 'cr' && Math.random() < .4) dit('fier'); else if (who === 0 && !joker(c0) && rank(c0) === 0 && Math.random() < .35) dit('as'); }
-  if (who === 0) attend();
+  if (r !== 'win') { if (who === 0 && r === 'again' && run.again > 1) chieux(); else if (roi) dit('roi'); else if (jq) dit('jonq'); else if (who === 0 && (r === 'again' || (a.t === 'cr' && run.cr > 1))) dit('cochon'); }
+  
   tick = setTimeout(() => { if (S !== now) return;
     if (r === 'win') return finish(S.turn);
     if (r === 'again') { begin(); if (S.turn === 0) { note = T.again; draw(); } return; }
@@ -345,10 +375,10 @@ function act(a, b, from) {
   }, GLIDE + 60);
 }
 function pass() { S.turn = 1 - S.turn; begin(); }
-function paddy() { const now = S; clearTimeout(lentT); if (!run.cr && !run.again && Math.random() < .12) dit('jase'); tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; dit('rien'); pass(); } }, 700); }
-function finish(p) { S.over = true; busy = false; clearTimeout(lentT); clearTimeout(suiteT); draw(); save(); if (p === 1) dit('gagne'); else if (p === 0) dit('perd'); p < 0 ? show(T.block, T.blockP, T.newg, T.close, start) : show(p ? T.lose : KIT.name() ? KIT.name() + (fr ? ' gagne !' : ' wins!') : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
+function paddy() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, 700); }
+function finish(p) { S.over = true; busy = false; clearTimeout(suiteT); draw(); save(); if (p === 1) dit('gagne', true); else if (p === 0) dit('perd', true); p < 0 ? show(T.block, T.blockP, T.newg, T.close, start) : show(p ? T.lose : KIT.name() ? KIT.name() + (fr ? ' gagne !' : ' wins!') : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
 function show(h, t, a, b, fa) { $('eh').textContent = h; $('ep').textContent = t; $('e1').textContent = a; $('e2').textContent = b; $('e1').onclick = () => { $('end').classList.remove('on'); fa && fa(); }; $('e2').onclick = () => $('end').classList.remove('on'); $('end').classList.add('on'); }
-function start() { clearTimeout(tick); run = { who: -1, cr: 0, again: 0 }; S = deal(); begin(); if (S.p.some(p => { const t = top(p.cr); return t != null && rank(t) === 12; })) dit('roi'); }
+function start() { clearTimeout(tick); run = { who: -1, cr: 0, again: 0 }; orignal = Math.random() < .3; S = deal(); begin(); if (S.p.some(p => { const t = top(p.cr); return t != null && rank(t) === 12; })) dit('roi'); }
 // one tap plays a card in the middle when that is the only place for it. A hand card that could also be discarded is lifted: tapped again it goes to the middle, or a tap on a lit pile chooses.
 // A card that only fits the four piles is lifted too, and a second tap on a pile discards it, so a slip never ends the turn.
 function tap(a, e) {
@@ -375,9 +405,9 @@ $('newg').onclick = () => { if (S.over) return start(); show(T.sure, T.sureP, T.
 $('hint').onclick = () => { if (busy || S.turn || S.over) return; const m = best(S); if (!m) return hint($('go')); if (m[1].t === 'dis' || joker(cardOf(S, m[0]))) { pick = m[0]; draw(); } const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`); hint(document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`), z.querySelector('.card:last-child') || z); };
 addEventListener('kit-name', () => S && draw());
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => S && draw(), 80); }); document.fonts?.ready.then(() => S && draw());
-if (location.hash === '#test') window.X = { get S() { return S; }, set S(v) { S = v; }, get busy() { return busy; }, act, pass, dit, TABLES, deal, fill, can, play, plays, throws, best, lacks, cardOf, start, locked, redeal, begin };
+if (location.hash === '#test') window.X = { get S() { return S; }, set S(v) { S = v; }, get busy() { return busy; }, act, pass, dit, pluie, set orignal(v) { orignal = v; draw(); }, TABLES, deal, fill, can, play, plays, throws, best, lacks, cardOf, start, locked, redeal, begin };
 try { S = JSON.parse(localStorage.getItem('lacrapette-pige')); } catch (e) {}
-if (S && S.p && !S.over) { if (S.p[S.turn].cr.length || S.p[S.turn].hand.length) { run.who = S.turn; busy = S.turn === 1; draw(); if (S.turn === 1) paddy(); else if (!S.p[0].hand.length) begin(); else attend(); } } else start();
+if (S && S.p && !S.over) { if (S.p[S.turn].cr.length || S.p[S.turn].hand.length) { run.who = S.turn; busy = S.turn === 1; draw(); if (S.turn === 1) paddy(); else if (!S.p[0].hand.length) begin(); } } else start();
 }
 </script>
 </body>
