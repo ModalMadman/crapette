@@ -45,9 +45,9 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 .g-crapette #table{background:transparent;border:0!important;margin:0;isolation:isolate}
 #lac{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}#lac svg{display:block}
 #pluie,#houle{position:absolute;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 5s}
-#pluie{top:0;background-image:linear-gradient(#0c0f0d8c,#0c0f0d4a 30%,#0c0f0d26),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160'%3E%3Cg stroke='%23dfe3d6' stroke-width='1.2' stroke-linecap='round' opacity='.42'%3E%3Cpath d='M22 8l-9 24M61 2l-8 21M98 14l-10 26M40 52l-9 24M84 60l-8 21M112 86l-9 24M16 96l-8 22M58 104l-10 26M94 122l-8 21M34 134l-7 18M72 40l-6 16'/%3E%3C/g%3E%3C/svg%3E");animation:pluie .55s linear infinite}
-#houle{background-image:linear-gradient(#20261fa8,#20261f70 70px,#20261f26 160px,#20261f00 260px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='54'%3E%3Cg stroke='%23b9bcab' stroke-width='1.3' stroke-linecap='round' opacity='.34' fill='none'%3E%3Cpath d='M8 9q7 -4 14 0M70 5q6 -4 12 0M128 12q8 -5 16 0M34 27q7 -4 14 0M98 30q6 -4 12 0M150 34q7 -4 14 0M12 44q8 -5 16 0M64 47q6 -4 12 0M118 46q7 -4 14 0'/%3E%3C/g%3E%3C/svg%3E");animation:houle 7s linear infinite}
-#table.pleut #pluie,#table.pleut #houle{opacity:1}
+#pluie{top:0;background-image:linear-gradient(#0c0f0d8c,#0c0f0d4a 30%,#0c0f0d26),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160'%3E%3Cg stroke='%23dfe3d6' stroke-width='1.2' stroke-linecap='round' opacity='.42'%3E%3Cpath d='M22 8l-9 24M61 2l-8 21M98 14l-10 26M40 52l-9 24M84 60l-8 21M112 86l-9 24M16 96l-8 22M58 104l-10 26M94 122l-8 21M34 134l-7 18M72 40l-6 16'/%3E%3C/g%3E%3C/svg%3E");animation:pluie .55s linear infinite paused}
+#houle{background-image:linear-gradient(#20261fa8,#20261f70 70px,#20261f26 160px,#20261f00 260px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='54'%3E%3Cg stroke='%23b9bcab' stroke-width='1.3' stroke-linecap='round' opacity='.34' fill='none'%3E%3Cpath d='M8 9q7 -4 14 0M70 5q6 -4 12 0M128 12q8 -5 16 0M34 27q7 -4 14 0M98 30q6 -4 12 0M150 34q7 -4 14 0M12 44q8 -5 16 0M64 47q6 -4 12 0M118 46q7 -4 14 0'/%3E%3C/g%3E%3C/svg%3E");animation:houle 7s linear infinite paused}
+#table.pleut #pluie,#table.pleut #houle{opacity:1}#table.mouille #pluie,#table.mouille #houle{animation-play-state:running}
 @keyframes pluie{from{background-position:0 0,0 0}to{background-position:0 0,-120px 320px}}
 @keyframes houle{from{background-position:0 0,0 0}to{background-position:0 0,-180px 0}}
 @media(prefers-reduced-motion:reduce){#pluie,#houle{animation:none!important}}
@@ -82,16 +82,18 @@ const TABLES = [
     lignes: {
       cochon: ['Maudit cochon!'],                       // you make a good move
       roi: ['Maudit gros beu!'],                        // a king turns up on a crapette
-      jonq: ['Ah ben, un jonquière!'],            // a jonquière shows up
+      jonq: ['Ah ben, un jonquière!'],                  // you play a jonquière
+      autre: ['Pis un autre!'],                         // and you play another one right after
       marde: ['Ça sent \u2019a marde!'],                // someone keeps playing
       chieux: ['Yé chieux!'], chieuse: ['È chieuse!'],
       gagne: ['I drink to that.'],                      // Paddy wins
-      perd: ['Maudit cochon!']                          // you win
+      perd: ['Maudit cochon!'],                         // you win
+      nulle: ['Ben, c\u2019est comme ça.']               // nobody can play any more: a draw
     } }
 ];
 const BOSS = TABLES[0];
-const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', her: BOSS.nom, cr: 'Crapette', pige: 'Pige', jok: 'Jonquières', dis: 'Discarte', next: n => `il faut ${n}`, fresh: 'as', yours: 'À vous de jouer', put: 'Touchez une de vos quatre piles pour finir votre tour', two: 'Touchez-la encore pour le milieu, ou une de vos piles', jput: 'Touchez une pile du milieu pour le jonquière', stuck: 'Discartez une carte, ou passez', none: 'Aucune carte ne peut aller', pass: 'Passer', sure2: 'Oui, passer mon tour', stop: 'Vous ne pouvez pas jouer. Paddy continue.', herstop: 'Paddy ne peut pas jouer. À vous encore !', both: 'Personne ne peut jouer : nouvelles cartes pour tous', hers: 'Paddy joue…', again: 'Main vide : vous rejouez !', win: 'Vous gagnez !', winP: 'Votre crapette et votre main sont vides.', lose: 'Paddy gagne', loseP: 'Sa crapette et sa main sont vides.', block: 'Plus personne ne peut jouer', blockP: 'La partie est nulle.', sure: 'Nouvelle partie ?', sureP: 'La partie en cours sera perdue.', no: 'Non, continuer', yes: 'Oui, recommencer', close: 'Fermer' }
-  : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: BOSS.nom, cr: 'Crapette', pige: 'Draw pile', jok: 'Jonquières', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', two: 'Tap it again for the middle, or tap one of your piles', jput: 'Tap a middle pile for the jonquière', stuck: 'Discard a card, or pass', none: 'No card can go anywhere', pass: 'Pass', sure2: 'Yes, pass my turn', stop: 'You cannot play. Paddy carries on.', herstop: 'Paddy cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Paddy is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Paddy wins', loseP: 'His crapette and his hand are empty.', block: 'Nobody can play any more', blockP: 'The game is a draw.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
+const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', her: BOSS.nom, cr: 'Crapette', pige: 'Pige', jok: 'Jonquières', dis: 'Discarte', next: n => `il faut ${n}`, fresh: 'as', yours: 'À vous de jouer', put: 'Touchez une de vos quatre piles pour finir votre tour', two: 'Touchez-la encore pour le milieu, ou une de vos piles', jput: 'Touchez une pile du milieu pour le jonquière', stuck: 'Discartez une carte, ou passez', none: 'Aucune carte ne peut aller', pass: 'Passer', sure2: 'Oui, passer mon tour', stop: 'Vous ne pouvez pas jouer. Paddy continue.', herstop: 'Paddy ne peut pas jouer. À vous encore !', both: 'Personne ne peut jouer : nouvelles cartes pour tous', hers: 'Paddy joue…', again: 'Main vide : vous rejouez !', win: 'Vous gagnez !', winP: 'Votre crapette et votre main sont vides.', lose: 'Paddy gagne', loseP: 'Sa crapette et sa main sont vides.', block: 'Plus personne ne peut jouer', blockT: 'Partie nulle', blockP: 'Plus personne ne peut jouer ni discarter.', sure: 'Nouvelle partie ?', sureP: 'La partie en cours sera perdue.', no: 'Non, continuer', yes: 'Oui, recommencer', close: 'Fermer' }
+  : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: BOSS.nom, cr: 'Crapette', pige: 'Draw pile', jok: 'Jonquières', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', two: 'Tap it again for the middle, or tap one of your piles', jput: 'Tap a middle pile for the jonquière', stuck: 'Discard a card, or pass', none: 'No card can go anywhere', pass: 'Pass', sure2: 'Yes, pass my turn', stop: 'You cannot play. Paddy carries on.', herstop: 'Paddy cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Paddy is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Paddy wins', loseP: 'His crapette and his hand are empty.', block: 'Nobody can play any more', blockT: 'A draw', blockP: 'Nobody can play or discard any more.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
 $('undo').textContent = T.undo; $('hint').textContent = T.hint; $('newg').textContent = T.newg; 
 
 // ---------- the rules ----------
@@ -242,7 +244,7 @@ function best(s0, must, most = 160, ms = 550) {
 const mem = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
 let muet = mem('lacrapette-muet', '') === '1', dernier = '', bubT = null, suiteT = null, run = { who: -1, cr: 0, again: 0 };
 // He does not answer every event: each kind of line has its own chance, and after speaking he keeps quiet for a good while.
-const CHANCE = { cochon: .45, roi: .5, jonq: .3, marde: .55 }, SILENCE = 50000; let apres = 0;
+const CHANCE = { cochon: .45, roi: .5, marde: .55 }, SILENCE = 50000; let apres = 0, jonqT = 0;
 function dit(k, sur) {
   const L = BOSS.lignes[k]; if (!L || !L.length || muet) return false;
   if (!sur && (Date.now() < apres || Math.random() > (CHANCE[k] || 0))) return false; apres = Date.now() + SILENCE; let s;
@@ -311,7 +313,8 @@ function lac(W, H, sc) {
 <g stroke="#9a9d8a" stroke-width="1.2" stroke-linecap="round" opacity=".16">${rip}</g>${man}</svg>`;
 }
 // When it pours it is rough. It comes without warning, lasts a while, and goes. Paddy keeps fishing.
-function pluie(on) { pleut = !!on; $('table').classList.toggle('pleut', pleut); clearTimeout(pluieT); if (pleut) pluieT = setTimeout(() => pluie(false), 55000 + Math.random() * 60000); }
+let secheT = null;
+function pluie(on) { pleut = !!on; const c = $('table').classList; c.toggle('pleut', pleut); clearTimeout(pluieT); clearTimeout(secheT); if (pleut) { c.add('mouille'); pluieT = setTimeout(() => pluie(false), 55000 + Math.random() * 60000); } else secheT = setTimeout(() => c.remove('mouille'), 6000); }
 const meteo = () => { if (!pleut && Math.random() < .035) pluie(true); };
 
 // ---------- drawing ----------
@@ -320,7 +323,7 @@ const html = (c, at, cls) => joker(c) ? `<div class="card jk ${cls || ''}" data-
 const save = () => { try { localStorage.setItem('lacrapette-pige', JSON.stringify(S)); } catch (e) {} };
 function draw() {
   const SC = innerHeight < 500 ? 0 : Math.round(innerHeight < 720 ? Math.max(72, innerHeight * .13) : Math.max(96, Math.min(160, innerHeight * .18)));   // the strip of sky and far shore
-  const W = innerWidth - 22, H = innerHeight - $('table').getBoundingClientRect().top - 70 - SC, g = Math.max(5, Math.min(11, innerWidth * .013)), two = innerWidth >= 900 && innerWidth > innerHeight, 
+  const W = innerWidth - 22, H = innerHeight - $('table').getBoundingClientRect().top - 70 - SC, g = Math.max(5, Math.min(11, innerWidth * .013)), two = innerWidth > innerHeight && (innerWidth >= 900 || innerHeight < 500), 
     // every card in the discard piles shows its rank, so a run can be planned; long piles close up a little, then the cards shrink
     len = k => Math.max(3, ...S.p[k].dis.map(x => x.length)), step = n => n < 7 ? .44 : Math.max(.34, .44 - (n - 6) * .025), L0 = len(0), L1 = len(1), s0 = step(L0), s1 = step(L1),
     mine = 1.4 + s0 * (L0 - 1), hers = 1.4 + s1 * (L1 - 1), low = innerHeight < 500, KP = .86, KS = .64,   // on its side: how large the discard piles and Paddy's cards are next to your hand
@@ -364,20 +367,21 @@ function deck(cards) { const r = document.querySelector('[data-t="pige"]')?.getB
 // ---------- playing ----------
 function begin(say = '') { if (run.who !== S.turn) run = { who: S.turn, cr: 0, again: 0 }; if (say && say === T.herstop) chieux(); note = say; sure = false; const got = fill(S, S.p[S.turn]), from = deck(got); hist = []; pick = null; busy = S.turn === 1; glide(draw, S.turn === 0 ? from : null); save(); const now = S;
   if (locked(S, S.turn)) {   // stuck from the start: the other player goes on until this one can play
-    const both = locked(S, 1 - S.turn); busy = true;
-    if (both && (S.re || 0) >= 12) return finish(-1);
-    if (S.turn === 0 || both) note = both ? T.both : T.stop; draw();
-    tick = setTimeout(() => { if (S !== now) return; if (both) { redeal(S); return begin(); } const k = S.turn; S.turn = 1 - k; begin(k ? T.herstop : T.stop); }, both || S.turn === 0 ? 2000 : 900); return;
+    // A deadlock is a draw. It is one only when the other player, once they have drawn their cards, is stuck as well with nothing played in between.
+    S.re = (S.re || 0) + 1; const dead = S.re >= 2; busy = true;
+    if (S.turn === 0 || dead) note = dead ? T.block : T.stop; draw();
+    tick = setTimeout(() => { if (S !== now) return; if (dead) return finish(-1); const k = S.turn; S.turn = 1 - k; begin(k ? T.herstop : T.stop); }, dead ? 1600 : S.turn === 0 ? 2000 : 900); return;
   }
+  S.re = 0;
   if (S.turn === 1) paddy(); else meteo();
 }
 function act(a, b, from) {
   const who = S.turn, c0 = cardOf(S, a), t0 = S.p.map(p => top(p.cr)), j0 = S.p.map(p => p.jok.length);
   if (S.turn === 0) hist.push(clone(S)); pick = null; note = ''; sure = false; const r = play(S, a, b); busy = true; glide(draw, from); save(); const now = S;
   // what Paddy has to say about it
-  const roi = S.p.some((p, k) => { const t = top(p.cr); return t != null && t !== t0[k] && !joker(t) && rank(t) === 12; }), jq = joker(c0) || S.p.some((p, k) => p.jok.length > j0[k]);
+  const roi = S.p.some((p, k) => { const t = top(p.cr); return t != null && t !== t0[k] && !joker(t) && rank(t) === 12; }), jq = who === 0 && joker(c0);   // you play a jonquière: he always has something to say
   if (a.t === 'cr') run.cr++; if (r === 'again') run.again++;
-  if (r !== 'win') { if (who === 0 && r === 'again' && run.again > 1) chieux(); else if (roi) dit('roi'); else if (jq) dit('jonq'); else if (who === 0 && (r === 'again' || (a.t === 'cr' && run.cr > 1))) dit('cochon'); }
+  if (r !== 'win') { if (jq) { dit(run.jq || Date.now() - jonqT < 25000 ? 'autre' : 'jonq', true); run.jq = 1; jonqT = Date.now(); } else if (who === 0 && r === 'again' && run.again > 1) chieux(); else if (roi) dit('roi'); else if (who === 0 && (r === 'again' || (a.t === 'cr' && run.cr > 1))) dit('cochon'); }
   
   tick = setTimeout(() => { if (S !== now) return;
     if (r === 'win') return finish(S.turn);
@@ -388,7 +392,7 @@ function act(a, b, from) {
 }
 function pass() { S.turn = 1 - S.turn; begin(); }
 function paddy() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, 700); }
-function finish(p) { S.over = true; busy = false; clearTimeout(suiteT); draw(); save(); if (p === 1) dit('gagne', true); else if (p === 0) dit('perd', true); p < 0 ? show(T.block, T.blockP, T.newg, T.close, start) : show(p ? T.lose : KIT.name() ? KIT.name() + (fr ? ' gagne !' : ' wins!') : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
+function finish(p) { S.over = true; busy = false; clearTimeout(suiteT); draw(); save(); dit(p === 1 ? 'gagne' : p === 0 ? 'perd' : 'nulle', true); p < 0 ? show(T.blockT, T.blockP, T.newg, T.close, start) : show(p ? T.lose : KIT.name() ? KIT.name() + (fr ? ' gagne !' : ' wins!') : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
 function show(h, t, a, b, fa) { $('eh').textContent = h; $('ep').textContent = t; $('e1').textContent = a; $('e2').textContent = b; $('e1').onclick = () => { $('end').classList.remove('on'); fa && fa(); }; $('e2').onclick = () => $('end').classList.remove('on'); $('end').classList.add('on'); }
 function start() { clearTimeout(tick); run = { who: -1, cr: 0, again: 0 }; orignal = Math.random() < .3; S = deal(); begin(); if (S.p.some(p => { const t = top(p.cr); return t != null && rank(t) === 12; })) dit('roi'); }
 // one tap plays a card in the middle when that is the only place for it. A hand card that could also be discarded is lifted: tapped again it goes to the middle, or a tap on a lit pile chooses.
