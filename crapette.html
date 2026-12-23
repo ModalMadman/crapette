@@ -60,6 +60,7 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 #mot span{background:#efe9d6;color:#20261f;font:700 20px/1.2 var(--ui);padding:8px 18px;border-radius:20px;box-shadow:0 3px 12px #0009;max-width:92%;text-align:center}
 #mot small{font:600 14px/1 var(--ui);opacity:.65;margin-right:8px;letter-spacing:.04em}
 @media(max-width:560px){#mot span{font-size:17px;padding:7px 14px}}
+#tri{min-height:44px;padding:0 14px;border-radius:24px;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700;font-size:16px;white-space:nowrap;flex:none}
 #bub{position:absolute;z-index:40;top:6px;background:#efe9d6;color:#20261f;font:700 14px/1.2 var(--ui);padding:6px 12px;border-radius:15px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;text-align:center;box-shadow:0 3px 10px #0006}
 #bub.on{opacity:1;transform:none}
 #bub::after{content:"";position:absolute;right:16px;bottom:-9px;border:10px solid transparent;border-top-color:#efe9d6;border-bottom:0;border-right:0}
@@ -68,7 +69,7 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 </style>
 <header><div class="btns"><button id="undo"></button><button id="hint" class="main"></button><button id="newg"></button><button id="jase"></button></div></header>
 <main id="table"><div id="lac"></div><div id="houle"></div><div id="pluie"></div><div id="bub"></div><div id="mot"><span></span></div><div class="half" id="far"><div class="row" id="her"></div><div class="row" id="mid"></div></div><div class="half" id="near"><div class="row" id="mine"></div><div class="row" id="hand"></div></div></main>
-<div id="say"><span id="msg"></span><button id="go" hidden></button></div>
+<div id="say"><button id="tri"></button><span id="msg"></span><button id="go" hidden></button></div>
 <div class="dlg" id="end"><div class="box"><h2 id="eh"></h2><p id="ep"></p><div class="row"><button class="go" id="e1"></button><button id="e2"></button></div></div></div>
 <script>
 {
@@ -318,6 +319,7 @@ function pluie(on) { pleut = !!on; const c = $('table').classList; c.toggle('ple
 const meteo = () => { if (!pleut && Math.random() < .035) pluie(true); };
 
 // ---------- drawing ----------
+const ORDRES = fr ? ['Trier \u21C5', 'A \u2192 K', 'K \u2192 A'] : ['Sort \u21C5', 'A \u2192 K', 'K \u2192 A']; let ordre = +mem('lacrapette-ordre', '0') % 3 || 0;   // as drawn, lowest first, highest first
 let S, hist = [], busy = false, tick = null, pick = null, note = '', sure = false;
 const html = (c, at, cls) => joker(c) ? `<div class="card jk ${cls || ''}" data-c="${c}" ${at}><span class="i">JOKER</span><span class="c">\u2605\uFE0E</span></div>` : CARDS.html(c, at, cls);
 const save = () => { try { localStorage.setItem('lacrapette-pige', JSON.stringify(S)); } catch (e) {} };
@@ -351,7 +353,9 @@ function draw() {
   $('mid').style.setProperty('--cw', mw + 'px'); $('mid').style.setProperty('--nx', Math.max(11, Math.min(23, mw * .27)) + 'px');
   $('mid').innerHTML = slot('pige', 0, S.pige.length ? CARDS.back('data-t="pige" data-i="0"') : '', `<em>${T.pige} ${S.pige.length}</em>`) + '<div class="sp"></div>'
     + S.mid.map((x, i) => slot('mid', i, x.slice(-2).map(c => html(c, `data-t="mid" data-i="${i}"`)).join(''), `<em class="nx">${T.next(RK[x.length])}</em>`, okTo({ t: 'mid', i }))).join('') + slot('mid', S.mid.length, 'A', `<em class="nx">${T.fresh}</em>`, okTo({ t: 'mid', i: S.mid.length }));
-  $('hand').innerHTML = S.p[0].hand.map(c => slot('hand', 0, html(c, 'data-t="hand" data-i="0"', sel && sel.c === c ? 'pick' : ''), '')).join('');
+  // the order you see your hand in is yours to choose; the hand itself is not changed
+  const cle = c => joker(c) ? 99 : ordre === 2 ? 12 - rank(c) : rank(c), main = ordre ? [...S.p[0].hand].sort((x, y) => cle(x) - cle(y) || x - y) : S.p[0].hand; $('tri').textContent = ORDRES[ordre];
+  $('hand').innerHTML = main.map(c => slot('hand', 0, html(c, 'data-t="hand" data-i="0"', sel && sel.c === c ? 'pick' : ''), '')).join('');
   $('her').classList.toggle('on', S.turn === 1 && !S.over); $('hand').classList.toggle('on', me);
   const free = me && !busy, stuck = free && !plays(S).length, dead = stuck && !throws(S).length;
   $('msg').textContent = S.over ? '' : !me ? note || T.hers : busy && note ? note : sel ? (joker(cardOf(S, sel)) ? T.jput : mids(S).some(b => can(S, sel, b)) ? T.two : T.put) : dead ? T.none : note || (stuck ? T.stuck : T.yours + (KIT.name() ? ', ' + KIT.name() : '')); $('go').hidden = !me; $('go').disabled = !free; $('go').classList.toggle('soft', !dead && !sure); $('go').textContent = sure ? T.sure2 : T.pass;
@@ -416,6 +420,7 @@ touch({
 });
 // passing is always allowed; it asks once more, so a stray tap never gives the turn away
 $('go').onclick = () => { if (busy || S.turn || S.over) return; if (sure || (!plays(S).length && !throws(S).length)) return pass(); sure = true; pick = null; draw(); };
+$('tri').onclick = () => { ordre = (ordre + 1) % 3; try { localStorage.setItem('lacrapette-ordre', ordre); } catch (e) {} glide(draw); };
 $('undo').onclick = () => { if (busy || !hist.length || S.turn) return; const h = hist.pop(); pick = null; note = ''; sure = false; glide(() => { S = h; draw(); }); save(); };
 $('newg').onclick = () => { if (S.over) return start(); show(T.sure, T.sureP, T.no, T.yes, null); $('e2').onclick = () => { $('end').classList.remove('on'); start(); }; };
 $('hint').onclick = () => { if (busy || S.turn || S.over) return; const m = best(S); if (!m) return hint($('go')); if (m[1].t === 'dis' || joker(cardOf(S, m[0]))) { pick = m[0]; draw(); } const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`); hint(document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`), z.querySelector('.card:last-child') || z); };
