@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="La crapette">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1c5753">
+<meta name="theme-color" content="#151915">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
@@ -50,15 +50,24 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
 .box ol{margin:0;padding:0 0 0 1.5em}.box li{margin:0 0 9px;padding-left:4px}.box li::marker{font-weight:700;color:#a30016}
 .box>button{margin:12px 22px 18px;border:0;border-radius:28px;background:var(--k-acc);color:#1a1400;font-weight:700;font-size:22px;min-height:58px;flex:none}
 .demo{display:flex;gap:16px;align-items:center;margin:4px 0 14px;padding:12px;border-radius:10px;background:#1c5753;color:#fff;font-size:17px;line-height:1.35}.demo svg{flex:none;width:min(46%,190px);height:auto}
+
+/* the lake's colours, the same as on the table */
+:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#262c29!important;--k-well:#101410!important;--k-ink:#ecebe0!important;--k-dim:#b9bcab!important;--k-acc:#d8b45a!important;--k-onacc:#1a1400!important;--k-card:#f6f2e4!important}
+#menu{background:linear-gradient(#262c29,#1b211d 45%,#151915)!important}
+.sign{color:#ecebe0!important;text-shadow:0 3px 0 #0007!important}.sign i{background:#8c8672!important;box-shadow:none!important;height:3px!important}
+#skin{display:none}
+.cab.jeton{width:min(62%,250px)!important;display:block;margin:0 auto;color:var(--k-ink);font-weight:700;font-size:22px}
+.cab.jeton img{display:block;width:100%;aspect-ratio:1;border-radius:50%;border:4px solid #8c8672;box-shadow:0 10px 30px #000a;margin-bottom:10px}
+.demo{background:#262c29!important}
 </style>
 
 <main id="menu">
   <h1 class="sign">La crapette<i></i></h1>
   <p class="lead" id="lead"></p>
   <div id="cabs"></div>
-  <div class="opts"><button id="who0"></button><button id="lang"></button><button id="skin"></button><button id="easy"></button></div>
+  <div class="opts"><button id="who0"></button><button id="sex"></button><button id="lang"></button><button id="skin"></button><button id="easy"></button></div>
   <p id="inst" hidden></p>
-  <p class="ver" id="ver">Version 2026-12-22.1</p>
+  <p class="ver" id="ver">Version 2026-12-22.3</p>
 </main>
 <section id="room" hidden>
   <header><button id="out"></button><b id="name"></b><div class="rt"><button id="who"></button><button id="how"></button></div></header>
@@ -69,8 +78,8 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
 {
 const fr = KIT.lang === 'fr', $ = id => document.getElementById(id);
 const W = fr
-  ? { lead: 'Touchez le jeu pour jouer', other: 'English', look: 'Apparence', skins: { auto: 'Auto', day: 'Jour', night: 'Nuit' }, easy: v => `Toucher facile : ${v ? 'Oui' : 'Non'}`, out: '\u2039 Options', how: 'Règles', ok: 'Jouer', inst: '<b>Pour installer La crapette</b>Dans Safari, touchez Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil ».' }
-  : { lead: 'Tap the game to play', other: 'Français', look: 'Look', skins: { auto: 'Auto', day: 'Day', night: 'Night' }, easy: v => `Easy touch: ${v ? 'On' : 'Off'}`, out: '\u2039 Options', how: 'Rules', ok: 'Play', inst: '<b>To install La crapette</b>In Safari, tap Share (the square with an arrow pointing up), then Add to Home Screen.' };
+  ? { lead: 'Touchez Paddy pour jouer', other: 'English', look: 'Apparence', skins: { auto: 'Auto', day: 'Jour', night: 'Nuit' }, easy: v => `Toucher facile : ${v ? 'Oui' : 'Non'}`, out: '\u2039 Options', how: 'Règles', ok: 'Jouer', inst: '<b>Pour installer La crapette</b>Dans Safari, touchez Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil ».' }
+  : { lead: 'Tap Paddy to play', other: 'Français', look: 'Look', skins: { auto: 'Auto', day: 'Day', night: 'Night' }, easy: v => `Easy touch: ${v ? 'On' : 'Off'}`, out: '\u2039 Options', how: 'Rules', ok: 'Play', inst: '<b>To install La crapette</b>In Safari, tap Share (the square with an arrow pointing up), then Add to Home Screen.' };
 
 // ---------- rules ----------
 const RULES = {
@@ -84,7 +93,7 @@ const RULES = {
     'Sur vos quatre piles, on met la même carte ou une carte juste en dessous. Exemple : un 8 ou un 7 sur un 8. Une pile vide prend tout.',
     'Vous pouvez aussi ne rien jouer : touchez Passer. Si vous ne pouvez pas jouer du tout, Paddy continue jusqu’à ce que vous puissiez.',
     'Au début de votre tour, vous pigez pour avoir 5 cartes. Si vous videz votre main, vous rejouez, même en discartant.',
-    'Un joker remplace n’importe quelle carte. Touchez-le, puis touchez une pile du milieu. Ceux de votre crapette sont mis de côté pour plus tard.']]
+    'Le joker s’appelle un jonquière. Il remplace n’importe quelle carte. Touchez-le, puis touchez une pile du milieu. Ceux de votre crapette sont mis de côté pour plus tard.']]
     : ['Empty your crapette and your hand before Paddy does.', [
     'Your crapette is the big pile on the left. Only its top card shows.',
     'In the middle, piles go up from ace to king, whatever the suit. Under each pile you see the card it needs. An ace starts a new pile.',
@@ -95,7 +104,7 @@ const RULES = {
     'Your four piles take the same card or the one just below. Example: an 8 or a 7 on an 8. An empty pile takes anything.',
     'You may also play nothing: tap Pass. If you cannot play at all, Paddy carries on until you can.',
     'At the start of your turn you draw up to 5 cards. If you empty your hand, you play again, even by discarding.',
-    'A joker stands for any card. Tap it, then tap a middle pile. Jokers from your crapette are put aside for later.']]
+    'The joker is called a jonquière. It stands for any card. Tap it, then tap a middle pile. Those from your crapette are put aside for later.']]
 };
 
 const EASY = {};
@@ -120,7 +129,7 @@ const cab = ([id, f, e, art]) => { const c = GLOW[id], t = fr ? f : e, n = 'g' +
 <rect x="20" y="54" width="150" height="118" rx="12" fill="#0a1716"/><rect x="28" y="61" width="134" height="104" rx="12" fill="#0a1716"/><rect x="28" y="61" width="134" height="104" rx="12" fill="url(#${n})"/><svg x="29" y="62" width="132" height="102" viewBox="0 0 360 276"><g class="art">${art}</g></svg><path d="M40 63H78L46 160Q30 162 30 150V74Q30 63 40 63Z" fill="#fff" opacity=".1"/>
 <path d="M14 178H176L188 204H4Z" fill="var(--k-page)"/><path d="M4 204H188V212H4Z" fill="#0a1716"/><ellipse cx="54" cy="194" rx="13" ry="4.500" fill="#0006"/><path d="M54 193V172" stroke="#0a1716" stroke-width="5" stroke-linecap="round"/><circle cx="54" cy="169" r="9" fill="var(--k-red)"/><circle cx="51" cy="166" r="2.600" fill="#fff" opacity=".75"/><ellipse cx="112" cy="193" rx="9" ry="6" fill="#0a1716"/><ellipse cx="112" cy="191" rx="9" ry="6" fill="#ffcc00"/><ellipse cx="138" cy="193" rx="9" ry="6" fill="#0a1716"/><ellipse cx="138" cy="191" rx="9" ry="6" fill="#ffcc00"/>
 <rect x="66" y="222" width="58" height="38" rx="5" fill="var(--k-page)"/><path d="M83 230v13M107 230v13" stroke="#0a1716" stroke-width="5" stroke-linecap="round"/><circle cx="95" cy="252" r="3" fill="#ffcc00"/></svg></button>`; };
-$('cabs').innerHTML = GAMES.map(cab).join('');
+$('cabs').innerHTML = GAMES.map(g => `<button class="cab jeton" data-id="${g[0]}"><img src="icon.png" alt=""><span>${fr ? 'Jouer contre Paddy' : 'Play against Paddy'}</span></button>`).join('');
 $('cabs').onclick = e => { const b = e.target.closest('.cab'); if (b) location.hash = b.dataset.id; };
 // on an iPad every cabinet fits on one screen, so nothing scrolls while she aims
 function fit() {
@@ -140,6 +149,9 @@ const SK = ['auto', 'day', 'night']; let skin = KIT.get('freecell-skin', 'auto')
 const look = () => { document.documentElement.dataset.skin = skin; $('skin').textContent = `${W.look}${fr ? ' ' : ''}: ${W.skins[skin]}`; }; look();
 $('skin').onclick = () => { skin = SK[(SK.indexOf(skin) + 1) % 3]; set('freecell-skin', skin); look(); };
 $('lang').onclick = () => { set('dame-lang', fr ? 'en' : 'fr'); set('lang-chosen', '1'); location.reload(); };
+// Paddy does not talk to a man and to a woman the same way
+const SX = ['', 'h', 'f'], sexe = () => { const x = KIT.get('player-sex', ''); $('sex').textContent = fr ? (x === 'h' ? 'Je suis un homme' : x === 'f' ? 'Je suis une femme' : 'Homme ou femme ?') : (x === 'h' ? 'I am a man' : x === 'f' ? 'I am a woman' : 'Man or woman?'); }; sexe();
+$('sex').onclick = () => { set('player-sex', SX[(SX.indexOf(KIT.get('player-sex', '')) + 1) % 3]); sexe(); };
 $('easy').textContent = W.easy(KIT.easy); $('easy').onclick = () => { set('easy-touch', KIT.easy ? '0' : '1'); location.reload(); };
 // the player's name: the same in every game, changed from the menu or from the bar above a game
 const box = document.createElement('div'); box.className = 'dlg'; box.id = 'ask'; box.hidden = true;
