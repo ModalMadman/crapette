@@ -67,7 +67,7 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
   <div id="cabs"></div>
   <div class="opts"><button id="who0"></button><button id="sex"></button><button id="lang"></button><button id="skin"></button><button id="easy"></button></div>
   <p id="inst" hidden></p>
-  <p class="ver" id="ver">Version 2026-12-23.9</p>
+  <p class="ver" id="ver">Version 2026-12-24.10</p>
 </main>
 <section id="room" hidden>
   <header><button id="out"></button><b id="name"></b><div class="rt"><button id="who"></button><button id="how"></button></div></header>
@@ -78,22 +78,22 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
 {
 const fr = KIT.lang === 'fr', $ = id => document.getElementById(id);
 const W = fr
-  ? { lead: 'Touchez Paddy pour jouer', other: 'English', look: 'Apparence', skins: { auto: 'Auto', day: 'Jour', night: 'Nuit' }, easy: v => `Toucher facile : ${v ? 'Oui' : 'Non'}`, out: '\u2039 Options', how: 'Règles', ok: 'Jouer', inst: '<b>Pour installer La crapette</b>Dans Safari, touchez Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil ».' }
+  ? { lead: 'Touche Paddy pour jouer', other: 'English', look: 'Apparence', skins: { auto: 'Auto', day: 'Jour', night: 'Nuit' }, easy: v => `Toucher facile : ${v ? 'Oui' : 'Non'}`, out: '\u2039 Options', how: 'Règles', ok: 'Jouer', inst: '<b>Pour installer La crapette</b>Dans Safari, touche Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil ».' }
   : { lead: 'Tap Paddy to play', other: 'Français', look: 'Look', skins: { auto: 'Auto', day: 'Day', night: 'Night' }, easy: v => `Easy touch: ${v ? 'On' : 'Off'}`, out: '\u2039 Options', how: 'Rules', ok: 'Play', inst: '<b>To install La crapette</b>In Safari, tap Share (the square with an arrow pointing up), then Add to Home Screen.' };
 
 // ---------- rules ----------
 const RULES = {
-  crapette: fr ? ['Videz votre crapette et votre main avant Paddy.', [
-    'Votre crapette est la grosse pile à gauche. On voit seulement la carte du dessus.',
+  crapette: fr ? ['Vide ta crapette et ta main avant Paddy.', [
+    'Ta crapette est la grosse pile à gauche. On voit seulement la carte du dessus.',
     'Au milieu, les piles montent de l’as au roi, peu importe la sorte. Sous chaque pile, on voit la carte qu’il faut. Un as commence une nouvelle pile.',
-    'Touchez une carte pour la jouer au milieu : celle de votre crapette d’abord, puis votre main ou le dessus de vos quatre piles.',
-    'Si une carte de votre main peut aussi aller sur une de vos piles, elle se lève et le jeu attend. Touchez-la encore pour la jouer au milieu, ou touchez la pile de votre choix.',
-    'Jouez des suites pour arriver à votre crapette. Exemple : pour un valet, montez jusqu’au 10 avec votre main et vos quatre piles, où toutes les cartes restent visibles.',
-    'Si rien ne va, discartez pour finir votre tour : touchez une carte de votre main, puis une de vos quatre piles.',
-    'Sur vos quatre piles, on met la même carte ou une carte juste en dessous. Exemple : un 8 ou un 7 sur un 8. Une pile vide prend tout.',
-    'Vous pouvez aussi ne rien jouer : touchez Passer. Si vous ne pouvez pas jouer du tout, Paddy continue jusqu’à ce que vous puissiez.',
-    'Au début de votre tour, vous pigez pour avoir 5 cartes. Si vous videz votre main, vous rejouez, même en discartant.',
-    'Le joker s’appelle un jonquière. Il remplace n’importe quelle carte. Touchez-le, puis touchez une pile du milieu. Ceux de votre crapette sont mis de côté pour plus tard.',
+    'Touche une carte pour la jouer au milieu : celle de ta crapette d’abord, puis ta main ou le dessus de tes quatre piles.',
+    'Si une carte de ta main peut aussi aller sur une de tes piles, elle se lève et le jeu attend. Touche-la encore pour la jouer au milieu, ou touche la pile de ton choix.',
+    'Joue des suites pour arriver à ta crapette. Exemple : pour un valet, monte jusqu’au 10 avec ta main et tes quatre piles, où toutes les cartes restent visibles.',
+    'Si rien ne va, discarte pour finir ton tour : touche une carte de ta main, puis une de tes quatre piles.',
+    'Sur tes quatre piles, on met la même carte ou une carte juste en dessous. Exemple : un 8 ou un 7 sur un 8. Une pile vide prend tout.',
+    'Tu peux aussi ne rien jouer : touche Passer. Si tu ne peux pas jouer du tout, Paddy continue jusqu’à ce que tu puisses.',
+    'Au début de ton tour, tu piges pour avoir 5 cartes. Si tu vides ta main, tu rejoues, même en discartant.',
+    'Le joker s’appelle un jonquière. Il remplace n’importe quelle carte. Touche-le, puis touche une pile du milieu. Ceux de ta crapette sont mis de côté pour plus tard.',
     'Celui dont la crapette montre la carte la plus basse commence.',
     'Si plus personne ne peut jouer ni discarter, la partie est nulle.',
     'Le bouton Trier, sous votre main, range vos cartes : comme elles sont pigées, de l’as au roi, ou du roi à l’as.']]
@@ -161,9 +161,9 @@ $('sex').onclick = () => { set('player-sex', SX[(SX.indexOf(KIT.get('player-sex'
 $('easy').textContent = W.easy(KIT.easy); $('easy').onclick = () => { set('easy-touch', KIT.easy ? '0' : '1'); location.reload(); };
 // the player's name: the same in every game, changed from the menu or from the bar above a game
 const box = document.createElement('div'); box.className = 'dlg'; box.id = 'ask'; box.hidden = true;
-box.innerHTML = `<div class="box"><form><h2>${fr ? 'Votre nom' : 'Your name'}</h2><input id="nm" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${fr ? 'Votre nom' : 'Your name'}"><div class="row"><button type="button" id="nx">${fr ? 'Annuler' : 'Cancel'}</button><button type="submit">OK</button></div></form></div>`; document.body.append(box);
+box.innerHTML = `<div class="box"><form><h2>${fr ? 'Ton nom' : 'Your name'}</h2><input id="nm" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${fr ? 'Ton nom' : 'Your name'}"><div class="row"><button type="button" id="nx">${fr ? 'Annuler' : 'Cancel'}</button><button type="submit">OK</button></div></form></div>`; document.body.append(box);
 const PEN = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 18l1-5L14 2l4 4L7 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
-const who = () => { const n = KIT.name() || (fr ? 'Votre nom' : 'Your name'); $('who').innerHTML = `<span>${n}</span>${PEN}`; $('who').setAttribute('aria-label', fr ? 'Changer votre nom' : 'Change your name'); $('who0').textContent = KIT.name() ? (fr ? 'Nom : ' : 'Name: ') + KIT.name() : n; }; who();
+const who = () => { const n = KIT.name() || (fr ? 'Ton nom' : 'Your name'); $('who').innerHTML = `<span>${n}</span>${PEN}`; $('who').setAttribute('aria-label', fr ? 'Changer ton nom' : 'Change your name'); $('who0').textContent = KIT.name() ? (fr ? 'Nom : ' : 'Name: ') + KIT.name() : n; }; who();
 $('who').onclick = $('who0').onclick = () => { $('nm').value = KIT.name(); box.hidden = false; $('nm').focus(); $('nm').select(); };
 $('nx').onclick = () => { $('nm').blur(); box.hidden = true; }; box.onclick = e => { if (e.target === box) box.hidden = true; };
 box.querySelector('form').onsubmit = e => { e.preventDefault(); set('player-name', $('nm').value); $('nm').blur(); box.hidden = true; who(); try { frame?.contentWindow.dispatchEvent(new Event('kit-name')); } catch (x) {} };
