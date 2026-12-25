@@ -74,7 +74,7 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 @media(min-width:561px) and (max-width:760px){.btns{gap:8px!important;flex-wrap:nowrap}.btns button{padding-inline:12px!important;font-size:17px!important;white-space:nowrap}.btns button.main{min-width:110px}}
 html.court .btns{gap:6px!important}html.court .btns button{min-height:38px!important;font-size:16px!important}html.court header{padding-block:4px!important}
 html.petit .btns{flex-wrap:nowrap!important;gap:6px!important;width:100%;justify-content:center}html.petit .btns button{padding-inline:11px!important;font-size:16px!important;min-height:44px!important;white-space:nowrap}html.petit .btns button.main{min-width:0;padding-inline:16px!important}html.petit #undo{font-size:22px!important}
-#son{padding:0 14px;font-size:24px;line-height:1}#son:not(.off){color:var(--acc);border-color:var(--acc)!important}#son.off{opacity:.45}
+#son[hidden]{display:none!important}#son{padding:0 14px;font-size:24px;line-height:1}#son:not(.off){color:var(--acc);border-color:var(--acc)!important}#son.off{opacity:.45}
 #tri{min-height:44px;padding:0 14px;border-radius:24px;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700;font-size:16px;white-space:nowrap;flex:none}
 @media(max-width:560px){#say{gap:8px;padding:4px 8px}#msg{font-size:16px;line-height:1.12;flex:1;min-width:0;max-height:54px;overflow:hidden}#tri{padding:0 10px;font-size:14px}#go{padding:0 16px;font-size:19px;min-height:50px;flex:none}#go.soft{font-size:17px;min-height:48px}}
 #bub{position:absolute;z-index:40;top:6px;background:#efe9d6;color:#20261f;font:700 14px/1.2 var(--ui);padding:6px 12px;border-radius:15px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;text-align:center;box-shadow:0 3px 10px #0006}
@@ -294,7 +294,7 @@ const FORT = { huard: .3, grenouille: .06, grive: .07, tonnerre: .28 };   // how
 const VOL = .8, NAPPE = .034, GOUTTE = .03;   // everything; the chords; the drops
 // D minor pentatonic, so that whatever falls together sounds right
 const freq = m => 440 * Math.pow(2, (m - 69) / 12), ACCORDS = [[62, 69, 77], [65, 72, 81], [67, 74, 81], [60, 67, 74], [62, 72, 79], [57, 67, 77]], HAUT = [74, 77, 79, 81, 84, 86];   // the chords sit an octave above where a pad would on real speakers: a phone has no bass
-let son = mem('lacrapette-son', '') === '1', actx = null, sortie = null, echo = null, sonT = null, accT = null, goutT = null, sonLast = '', accN = 0;
+let son = false, actx = null, sortie = null, echo = null, sonT = null, accT = null, goutT = null, sonLast = '', accN = 0;
 const sonBtn = () => { const b = $('son'); b.textContent = '\u266A'; b.classList.toggle('off', !son); b.setAttribute('aria-label', fr ? (son ? 'Son : oui' : 'Son : non') : (son ? 'Sound: on' : 'Sound: off')); };
 function sonCharge() { for (const o of SONS) if (!o.b && !o.try) { o.try = 1; fetch(o.f).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => actx.decodeAudioData(a, ok, no))).then(b => { o.b = b; }).catch(() => { o.try = 0; }); } }
 function sonInit() {
@@ -338,7 +338,7 @@ function sonMarche(first) {
   sortie.gain.cancelScheduledValues(actx.currentTime); sortie.gain.setTargetAtTime(VOL, actx.currentTime, 1.5);   // it comes up gently
   sonCharge(); accord(); goutT = setTimeout(goutte, 3000); sonTour(); if (first) setTimeout(() => sonJoue('huard'), 14000);   // a loon soon after turning it on
 }
-$('son').onclick = () => { son = !son; try { localStorage.setItem('lacrapette-son', son ? '1' : '0'); } catch (e) {} sonBtn(); sonMarche(true); }; sonBtn();
+$('son').onclick = () => { son = !son; try { localStorage.setItem('lacrapette-son', son ? '1' : '0'); } catch (e) {} sonBtn(); sonMarche(true); }; sonBtn(); $('son').hidden = true;   // set aside for now (Patrick, 25 December): to bring it back, remove this and read 'lacrapette-son' again
 if (son) addEventListener('pointerdown', () => sonMarche(false), { once: true });   // a browser only lets sound start after a touch
 document.addEventListener('visibilitychange', () => { if (actx && son) document.hidden ? actx.suspend() : actx.resume(); });
 
@@ -465,6 +465,7 @@ function draw() {
   if (SC) { bub.classList.remove('flat'); bub.style.right = Math.max(8, tb.clientWidth - pad.x + 34 * pad.s) + 'px'; bub.style.left = ''; bub.style.maxWidth = Math.max(150, pad.x - 44 * pad.s - 8) + 'px'; }
   else { bub.classList.add('flat'); bub.style.right = '12px'; bub.style.maxWidth = '70%'; }
   ouMot();
+  if (leconM) { if (leconM.s !== S || leconM.n !== S.n || S.turn || S.over) leconM = null; else { allume(leconM.m); if (pick) $('msg').textContent = leconM.txt; } }   // the lesson's card stays lit, whatever redraws
 }
 // new cards come from the pige
 function deck(cards) { const r = document.querySelector('[data-t="pige"]')?.getBoundingClientRect(), o = {}; if (r) cards.forEach(c => { o[c] = r; }); return o; }
@@ -478,11 +479,12 @@ function begin(say = '') { if (run.who !== S.turn) run = { who: S.turn, cr: 0, a
     tick = setTimeout(() => { if (S !== now) return; if (dead) return finish(-1); const k = S.turn; S.turn = 1 - k; begin(k ? T.herstop : T.stop); }, dead ? 1600 : S.turn === 0 ? 2000 : 900); return;
   }
   S.re = 0;
-  if (S.turn === 1) paddy(); else meteo();
+  if (S.turn === 1) paddy(); else { meteo(); lecon(); }
 }
 function act(a, b, from) {
   const who = S.turn, c0 = cardOf(S, a), t0 = S.p.map(p => top(p.cr)), j0 = S.p.map(p => p.jok.length);
   let full = null; if (b.t === 'mid' && S.mid[b.i] && S.mid[b.i].length === 12) { const r = document.querySelector(`[data-t="mid"][data-i="${b.i}"]`)?.getBoundingClientRect(), o = $('table').getBoundingClientRect(); if (r) full = { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top, d: r.width * 2.6 }; }
+  leconM = null;
   if (S.turn === 0) hist.push(clone(S)); pick = null; note = ''; sure = false; const r = play(S, a, b); busy = true; glide(draw, from); save(); const now = S;
   if (who === 1 && !calme) tire(a.t === 'cr');   // his rod answers when he plays, and the bobber stirs for a crapette card
   if (full && !calme) rond(full.x, full.y, full.d, '#d9b45a', 1.6);   // a pile reaches its king and goes: the water remembers it for a moment
@@ -495,10 +497,10 @@ function act(a, b, from) {
     if (r === 'win') return finish(S.turn);
     if (r === 'again') { begin(); if (S.turn === 0) { note = T.again; draw(); } return; }
     if (r === 'turn') { S.turn = 1 - S.turn; return begin(); }
-    busy = S.turn === 1; draw(); if (S.turn === 1) paddy();
+    busy = S.turn === 1; draw(); if (S.turn === 1) paddy(); else lecon();
   }, GLIDE + 60);
 }
-function pass() { S.turn = 1 - S.turn; begin(); }
+function pass() { leconM = null; S.turn = 1 - S.turn; begin(); }
 function paddy() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, S.n ? 700 : 2600); }   // when he starts the game, leave time to read why
 const score = () => { try { return Object.assign({ t: 0, p: 0, n: 0 }, JSON.parse(localStorage.getItem('lacrapette-score') || '{}')); } catch (e) { return { t: 0, p: 0, n: 0 }; } };
 const scoreTxt = () => { const c = score(); return c.t + c.p + c.n ? `${KIT.name() || (fr ? 'Toi' : 'You')} ${c.t} \u00B7 ${BOSS.nom} ${c.p}` + (c.n ? ` \u00B7 ${fr ? 'nulles' : 'draws'} ${c.n}` : '') : ''; };
@@ -530,10 +532,21 @@ $('go').onclick = () => { if (busy || S.turn || S.over) return; if (sure || (!pl
 $('tri').onclick = () => { ordre = (ordre + 1) % 3; try { localStorage.setItem('lacrapette-ordre', ordre); } catch (e) {} glide(draw); };
 $('undo').onclick = () => { if (busy || !hist.length || S.turn) return; const h = hist.pop(); pick = null; note = ''; sure = false; glide(() => { S = h; draw(); }); save(); };
 $('newg').onclick = () => { if (S.over) return start(); show(T.sure, T.sureP, T.no, T.yes, null); $('e2').onclick = () => { $('end').classList.remove('on'); start(); }; };
-$('hint').onclick = () => { if (busy || S.turn || S.over) return; const m = best(S); if (!m) return hint($('go')); if (m[1].t === 'dis' || joker(cardOf(S, m[0]))) { pick = m[0]; draw(); } const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`); hint(document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`), z.querySelector('.card:last-child') || z); };
+const allume = m => { if (!m) return hint($('go')); const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`), c = document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`); if (z && c) hint(c, z.querySelector('.card:last-child') || z); };   // lights a card and where it goes
+function montre(m) { if (!m) return hint($('go')); if (m[1].t === 'dis' || joker(cardOf(S, m[0]))) { pick = m[0]; draw(); } const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`); hint(document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`), z.querySelector('.card:last-child') || z); }
+$('hint').onclick = () => { if (busy || S.turn || S.over) return; montre(best(S)); };
+// The first game on a device is a lesson: the game lights a good card and says why, a few times for each kind of move, then leaves you to it.
+const LECON = fr ? { cr: 'Ta crapette d\u2019abord.', mid: 'Cette carte va au milieu.', jok: 'Le joker remplace une carte : touche la pile allumée.', dis: 'Plus rien ne va : touche une pile allumée.', rien: 'Rien à jouer : touche Passer.' }
+  : { cr: 'Your crapette first.', mid: 'This card goes to the middle.', jok: 'The joker stands for a card: tap the lit pile.', dis: 'Nothing else fits: tap a lit pile.', rien: 'Nothing to play: tap Pass.' };
+const FOIS = { cr: 3, mid: 4, jok: 2, dis: 2, rien: 1 }, ASSEZ = 50;   // how many times each kind is shown; and after this many looks the lesson is over whatever was seen
+let leconM = null, leconT = null, vu = (() => { try { const v = JSON.parse(localStorage.getItem('lacrapette-lecon') || 'null'); if (v && typeof v === 'object') return v; return localStorage.getItem('lacrapette-pige') || localStorage.getItem('lacrapette-score') ? { n: ASSEZ } : { n: 0 }; } catch (e) { return { n: ASSEZ }; } })();
+const leconFinie = () => vu.n >= ASSEZ || Object.keys(FOIS).every(k => (vu[k] || 0) >= FOIS[k]);
+function lecon() { clearTimeout(leconT); if (leconFinie()) return; leconT = setTimeout(() => { if (busy || S.turn || S.over || leconFinie()) return;
+  const m = best(S, false, 60, 220), k = !m ? 'rien' : m[1].t === 'dis' ? 'dis' : joker(cardOf(S, m[0])) ? 'jok' : m[0].t === 'cr' ? 'cr' : 'mid'; vu.n++; const show = (vu[k] || 0) < FOIS[k]; if (show) vu[k] = (vu[k] || 0) + 1; try { localStorage.setItem('lacrapette-lecon', JSON.stringify(vu)); } catch (e) {} if (!show) return;
+  note = LECON[k]; leconM = { m, s: S, n: S.n, txt: note }; pick = m && (k === 'dis' || k === 'jok') ? m[0] : null; draw(); }, 500); }   // a discard or a joker needs two taps: the card is lifted already, the pile is lit
 addEventListener('kit-name', () => S && draw());
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => S && draw(), 80); }); document.fonts?.ready.then(() => S && draw());
-if (location.hash === '#test') window.X = { goutte, accord, get actx() { return actx; }, ploc, huard, tire, rond, score, get pad() { return pad; }, get son() { return { on: son, state: actx && actx.state, n: SONS.filter(o => o.b).length, last: sonLast }; }, sonJoue, get S() { return S; }, set S(v) { S = v; }, get busy() { return busy; }, act, pass, dit, pluie, set orignal(v) { orignal = v; draw(); }, TABLES, deal, fill, can, play, plays, throws, best, lacks, cardOf, start, locked, redeal, begin };
+if (location.hash === '#test') window.X = { get lecon() { return vu; }, goutte, accord, get actx() { return actx; }, ploc, huard, tire, rond, score, get pad() { return pad; }, get son() { return { on: son, state: actx && actx.state, n: SONS.filter(o => o.b).length, last: sonLast }; }, sonJoue, get S() { return S; }, set S(v) { S = v; }, get busy() { return busy; }, act, pass, dit, pluie, set orignal(v) { orignal = v; draw(); }, TABLES, deal, fill, can, play, plays, throws, best, lacks, cardOf, start, locked, redeal, begin };
 try { S = JSON.parse(localStorage.getItem('lacrapette-pige')); } catch (e) {}
 if (S && S.p && !S.over) { if (S.p[S.turn].cr.length || S.p[S.turn].hand.length) { run.who = S.turn; busy = S.turn === 1; draw(); if (S.turn === 1) paddy(); else if (!S.p[0].hand.length) begin(); } } else start();
 }
