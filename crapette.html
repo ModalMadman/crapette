@@ -44,6 +44,17 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 .g-crapette header{background:#262c29;margin:0;max-width:none}
 .g-crapette #table{background:transparent;border:0!important;margin:0;isolation:isolate}
 #lac{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}#lac svg{display:block}
+/* the lake is alive: evening comes on as the game goes, a fish rises, a loon crosses, and Paddy's rod answers when he plays */
+#soir,#vie{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#soir{background:linear-gradient(#070a0d,#04060899 45%,#040608);opacity:var(--soir,0);transition:opacity 12s}
+.rond{position:absolute;width:var(--d);height:calc(var(--d)*.28);margin:calc(var(--d)*-.14) 0 0 calc(var(--d)*-.5);border:1.5px solid var(--c,#c9cbb8);border-radius:50%;opacity:0;animation:rond var(--t,2.8s) ease-out forwards}
+@keyframes rond{0%{transform:scale(.08);opacity:.75}100%{transform:scale(1);opacity:0}}
+.huard{position:absolute;left:0;opacity:0;transition:transform var(--t) linear,opacity 3s}.huard.va{opacity:.92}
+#lac .canne{transform-box:fill-box;transform-origin:100% 63%;transition:transform .7s}
+#lac.tire .canne{animation:tire .9s ease-out}#lac.pris .canne{transform:rotate(15deg)}
+@keyframes tire{0%{transform:none}22%{transform:rotate(7deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.rond,.huard{display:none}#lac.tire .canne{animation:none}}
+#es{font-weight:700;opacity:.85;margin-top:-4px}#es:empty{display:none}
 #pluie,#houle{position:absolute;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 5s}
 #pluie{top:0;background-image:linear-gradient(#0c0f0d8c,#0c0f0d4a 30%,#0c0f0d26),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160'%3E%3Cg stroke='%23dfe3d6' stroke-width='1.2' stroke-linecap='round' opacity='.42'%3E%3Cpath d='M22 8l-9 24M61 2l-8 21M98 14l-10 26M40 52l-9 24M84 60l-8 21M112 86l-9 24M16 96l-8 22M58 104l-10 26M94 122l-8 21M34 134l-7 18M72 40l-6 16'/%3E%3C/g%3E%3C/svg%3E");animation:pluie .55s linear infinite paused}
 #houle{background-image:linear-gradient(#20261fa8,#20261f70 70px,#20261f26 160px,#20261f00 260px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='54'%3E%3Cg stroke='%23b9bcab' stroke-width='1.3' stroke-linecap='round' opacity='.34' fill='none'%3E%3Cpath d='M8 9q7 -4 14 0M70 5q6 -4 12 0M128 12q8 -5 16 0M34 27q7 -4 14 0M98 30q6 -4 12 0M150 34q7 -4 14 0M12 44q8 -5 16 0M64 47q6 -4 12 0M118 46q7 -4 14 0'/%3E%3C/g%3E%3C/svg%3E");animation:houle 7s linear infinite paused}
@@ -72,9 +83,9 @@ html.court .btns{gap:6px!important}html.court .btns button{min-height:38px!impor
 @media(max-width:560px){#bub{font-size:13px;padding:5px 10px}}
 </style>
 <header><div class="btns"><button id="undo"></button><button id="hint" class="main"></button><button id="son"></button><button id="newg"></button><button id="jase"></button></div></header>
-<main id="table"><div id="lac"></div><div id="houle"></div><div id="pluie"></div><div id="bub"></div><div id="mot"><span></span></div><div class="half" id="far"><div class="row" id="her"></div><div class="row" id="mid"></div></div><div class="half" id="near"><div class="row" id="mine"></div><div class="row" id="hand"></div></div></main>
+<main id="table"><div id="lac"></div><div id="soir"></div><div id="vie"></div><div id="houle"></div><div id="pluie"></div><div id="bub"></div><div id="mot"><span></span></div><div class="half" id="far"><div class="row" id="her"></div><div class="row" id="mid"></div></div><div class="half" id="near"><div class="row" id="mine"></div><div class="row" id="hand"></div></div></main>
 <div id="say"><button id="tri"></button><span id="msg"></span><button id="go" hidden></button></div>
-<div class="dlg" id="end"><div class="box"><h2 id="eh"></h2><p id="ep"></p><div class="row"><button class="go" id="e1"></button><button id="e2"></button></div></div></div>
+<div class="dlg" id="end"><div class="box"><h2 id="eh"></h2><p id="ep"></p><p id="es"></p><div class="row"><button class="go" id="e1"></button><button id="e2"></button></div></div></div>
 <script>
 {
 const { shuffle, glide, nope, hint, clear, touch, GLIDE, $ } = CARDS, fr = KIT.lang === 'fr', RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -265,37 +276,62 @@ const chieux = sur => { clearTimeout(suiteT); if (!dit('marde', sur)) return; co
 const jaseBtn = () => { $('jase').textContent = fr ? (muet ? 'Paddy : muet' : 'Paddy : jase') : (muet ? 'Paddy: quiet' : 'Paddy: talks'); };
 $('jase').onclick = () => { muet = !muet; try { localStorage.setItem('lacrapette-muet', muet ? '1' : '0'); } catch (e) {} if (muet) { $('bub').classList.remove('on'); $('mot').classList.remove('on'); } jaseBtn(); }; jaseBtn();
 
-// ---------- the sounds of the lake ----------
-// Real field recordings from the U.S. National Park Service, public domain (the README says where each comes from). Off until
-// asked for. No loop: now and then one call, nearer or farther, with the echo of the place. Mostly it is quiet.
+// ---------- the sound of the lake ----------
+// Off until asked for. A slow electronic ambience made here, in the browser: a low drone, soft chords that come and go, a few
+// bell-like drops with a long echo. The real recordings (U.S. National Park Service, public domain, see the README) are woven
+// into it from far off, in the same echo, so nothing ever jumps out of a silence. The loons are the ones you notice.
 const SONS = [   // f: file, k: kind, w: how often
-  ...[1, 2, 3, 4, 5].map(n => ({ f: 'son-huard-' + n + '.mp3', k: 'huard', w: .5 })),
-  { f: 'son-rainettes-1.mp3', k: 'grenouille', w: 1 }, { f: 'son-rainettes-2.mp3', k: 'grenouille', w: 1 },
-  { f: 'son-etang-1.mp3', k: 'grenouille', w: 1 }, { f: 'son-etang-2.mp3', k: 'grenouille', w: 1 }, { f: 'son-etang-3.mp3', k: 'grenouille', w: 1 },
-  { f: 'son-grive-solitaire.mp3', k: 'grive', w: .8 }, { f: 'son-grive-a-dos-olive-1.mp3', k: 'grive', w: .6 }, { f: 'son-grive-a-dos-olive-2.mp3', k: 'grive', w: .6 },
+  ...[1, 2, 3, 4, 5].map(n => ({ f: 'son-huard-' + n + '.mp3', k: 'huard', w: 1 })),
+  { f: 'son-rainettes-1.mp3', k: 'grenouille', w: .5 }, { f: 'son-rainettes-2.mp3', k: 'grenouille', w: .5 },
+  { f: 'son-grive-solitaire.mp3', k: 'grive', w: .35 }, { f: 'son-grive-a-dos-olive-1.mp3', k: 'grive', w: .25 }, { f: 'son-grive-a-dos-olive-2.mp3', k: 'grive', w: .25 },
   { f: 'son-tonnerre.mp3', k: 'tonnerre', w: 2.5 }];
-const FORT = { huard: .5, grenouille: .2, grive: .26, tonnerre: .42 };   // how loud each kind is when it is close
-let son = mem('lacrapette-son', '') === '1', actx = null, sonT = null, sonLast = '';
-const sonBtn = () => { const b = $('son'); b.textContent = '\u266A'; b.classList.toggle('off', !son); b.setAttribute('aria-label', fr ? (son ? 'Sons du lac : oui' : 'Sons du lac : non') : (son ? 'Lake sounds: on' : 'Lake sounds: off')); };
+const FORT = { huard: .3, grenouille: .06, grive: .07, tonnerre: .28 };   // how loud each kind of recording is
+const VOL = .8, NAPPE = .034, GOUTTE = .03;   // everything; the chords; the drops
+// D minor pentatonic, so that whatever falls together sounds right
+const freq = m => 440 * Math.pow(2, (m - 69) / 12), ACCORDS = [[62, 69, 77], [65, 72, 81], [67, 74, 81], [60, 67, 74], [62, 72, 79], [57, 67, 77]], HAUT = [74, 77, 79, 81, 84, 86];   // the chords sit an octave above where a pad would on real speakers: a phone has no bass
+let son = mem('lacrapette-son', '') === '1', actx = null, sortie = null, echo = null, sonT = null, accT = null, goutT = null, sonLast = '', accN = 0;
+const sonBtn = () => { const b = $('son'); b.textContent = '\u266A'; b.classList.toggle('off', !son); b.setAttribute('aria-label', fr ? (son ? 'Son : oui' : 'Son : non') : (son ? 'Sound: on' : 'Sound: off')); };
 function sonCharge() { for (const o of SONS) if (!o.b && !o.try) { o.try = 1; fetch(o.f).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => actx.decodeAudioData(a, ok, no))).then(b => { o.b = b; }).catch(() => { o.try = 0; }); } }
-function sonJoue() {
-  // thunder only in the rain, the thrushes only when it is dry, the loons more in the rain
-  const ok = SONS.filter(o => o.b && o.f !== sonLast && (o.k === 'tonnerre' ? pleut : o.k === 'grive' ? !pleut : true)); if (!actx || !ok.length || document.hidden) return;
-  let tot = 0; const wt = ok.map(o => tot += o.w * (o.k === 'huard' && pleut ? 2 : 1)), r = Math.random() * tot, o = ok[wt.findIndex(x => x >= r)]; sonLast = o.f;
-  const far = o.k === 'tonnerre' ? Math.random() * .5 : Math.random(), t = actx.currentTime + .05;
-  const src = actx.createBufferSource(), g = actx.createGain(), lp = actx.createBiquadFilter(), pan = actx.createStereoPanner ? actx.createStereoPanner() : null, dl = actx.createDelay(1.5), fb = actx.createGain(), wet = actx.createGain(), elp = actx.createBiquadFilter();
-  src.buffer = o.b; lp.type = 'lowpass'; lp.frequency.value = 7000 - far * 4800; elp.type = 'lowpass'; elp.frequency.value = 1800;
-  g.gain.value = FORT[o.k] * (1 - far * .75);
-  dl.delayTime.value = .38 + Math.random() * .3; fb.gain.value = .3; wet.gain.value = o.k === 'grenouille' ? .08 : .22 + far * .3;   // the far shore answers
-  src.connect(lp); lp.connect(g); let out = g; if (pan) { pan.pan.value = Math.random() * 1.6 - .8; g.connect(pan); out = pan; }
-  out.connect(actx.destination); out.connect(dl); dl.connect(elp); elp.connect(fb); fb.connect(dl); elp.connect(wet); wet.connect(actx.destination);
-  src.start(t); src.onended = () => setTimeout(() => { try { wet.disconnect(); fb.disconnect(); } catch (e) {} }, 5000);
+function sonInit() {
+  actx = new (window.AudioContext || window.webkitAudioContext)(); const comp = actx.createDynamicsCompressor(); sortie = actx.createGain(); sortie.gain.value = 0; sortie.connect(comp); comp.connect(actx.destination);
+  // the echo of the place: a long soft tail
+  const n = Math.floor(actx.sampleRate * 4.5), buf = actx.createBuffer(2, n, actx.sampleRate); for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+  const cv = actx.createConvolver(), lp = actx.createBiquadFilter(), g = actx.createGain(); cv.buffer = buf; lp.type = 'lowpass'; lp.frequency.value = 2600; g.gain.value = .55; echo = actx.createGain(); echo.connect(cv); cv.connect(lp); lp.connect(g); g.connect(sortie);
+  // the drone underneath: two notes a fifth apart, each breathing at its own pace
+  [[293.66, .022, .043], [220, .02, .031]].forEach(([f, v, rate]) => { const o = actx.createOscillator(), a = actx.createGain(), l = actx.createOscillator(), la = actx.createGain(); o.frequency.value = f; a.gain.value = v; l.frequency.value = rate; la.gain.value = v * .6; l.connect(la); la.connect(a.gain); o.connect(a); a.connect(sortie); a.connect(echo); o.start(); l.start(); });
 }
-function sonTour() { clearTimeout(sonT); if (!son) return; sonT = setTimeout(() => { sonJoue(); sonTour(); }, 18000 + Math.random() * 62000); }
+// one soft voice: two slightly detuned oscillators behind a filter, swelling in and dying away
+function voix(f, t, att, tenu, rel, vol, cut) {
+  const g = actx.createGain(), lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.setValueAtTime(vol, t + att + tenu); g.gain.linearRampToValueAtTime(0, t + att + tenu + rel);
+  for (const c of [-5, 5]) { const o = actx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); o.stop(t + att + tenu + rel + .1); }
+  lp.connect(g); g.connect(sortie); g.connect(echo);
+}
+function accord() { clearTimeout(accT); if (!son || !actx) return; if (!document.hidden) { accN = (accN + 1 + Math.floor(Math.random() * 2)) % ACCORDS.length; const t = actx.currentTime + .1; ACCORDS[accN].forEach((m, i) => voix(freq(m), t + i * .9, 5, 6, 9, NAPPE * (i ? .8 : 1), pleut ? 950 : 1500)); } accT = setTimeout(accord, 14000 + Math.random() * 6000); }
+// a drop: one clear note high up, gone at once, the echo carrying it
+function goutte() { clearTimeout(goutT); if (!son || !actx) return;
+  if (!document.hidden) { const n = Math.random() < .3 ? 2 : 1; let m = HAUT[Math.floor(Math.random() * HAUT.length)];
+    for (let i = 0; i < n; i++) { const t = actx.currentTime + .1 + i * (.5 + Math.random() * .5), o = actx.createOscillator(), g = actx.createGain(), p = actx.createStereoPanner ? actx.createStereoPanner() : null, v = GOUTTE * (.5 + Math.random() * .5);
+      o.frequency.value = freq(m); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 4.5); o.connect(g); o.start(t); o.stop(t + 4.6);
+      if (p) { p.pan.value = Math.random() * 1.4 - .7; g.connect(p); p.connect(echo); const d = actx.createGain(); d.gain.value = .35; p.connect(d); d.connect(sortie); } else { g.connect(echo); }
+      m = HAUT[Math.max(0, Math.min(HAUT.length - 1, HAUT.indexOf(m) + (Math.random() < .5 ? -1 : 1)))]; } }
+  goutT = setTimeout(goutte, 6000 + Math.random() * 13000); }
+function sonJoue(kind) {
+  // thunder only in the rain, the thrushes only when it is dry
+  const ok = SONS.filter(o => o.b && o.f !== sonLast && (kind ? o.k === kind : o.k === 'tonnerre' ? pleut : o.k === 'grive' ? !pleut : true)); if (!actx || !ok.length || document.hidden) return;
+  let tot = 0; const wt = ok.map(o => tot += o.w), r = Math.random() * tot, o = ok[wt.findIndex(x => x >= r)]; sonLast = o.f;
+  const loin = o.k === 'huard' || o.k === 'tonnerre' ? Math.random() * .6 : .6 + Math.random() * .4, t = actx.currentTime + .05, d = o.b.duration, in0 = o.k === 'huard' ? 1 : o.k === 'tonnerre' ? .5 : 3.5;   // only the loons and the thunder may come near
+  const src = actx.createBufferSource(), g = actx.createGain(), lp = actx.createBiquadFilter(), pan = actx.createStereoPanner ? actx.createStereoPanner() : null, env = actx.createGain(), vol = FORT[o.k] * (1 - loin * .6);
+  src.buffer = o.b; lp.type = 'lowpass'; lp.frequency.value = o.k === 'huard' ? 5200 - loin * 2600 : o.k === 'tonnerre' ? 3000 : 2800;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + in0); g.gain.setValueAtTime(vol, t + Math.max(in0, d - 3)); g.gain.linearRampToValueAtTime(0, t + d);   // up out of the ambience and back into it: never a start
+  env.gain.value = .9 + loin;   // the farther, the more of it is echo
+  src.connect(lp); lp.connect(g); let out = g; if (pan) { pan.pan.value = Math.random() * 1.6 - .8; g.connect(pan); out = pan; } out.connect(sortie); out.connect(env); env.connect(echo); src.start(t);
+}
+function sonTour() { clearTimeout(sonT); if (!son) return; sonT = setTimeout(() => { sonJoue(); sonTour(); }, 35000 + Math.random() * 70000); }
 function sonMarche(first) {
-  if (!son) { clearTimeout(sonT); if (actx) actx.suspend(); return; }
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { return; }
-  sonCharge(); sonTour(); if (first) setTimeout(sonJoue, 2500);   // one call soon after turning it on, so you know it works
+  if (!son) { [sonT, accT, goutT].forEach(clearTimeout); if (actx) { sortie.gain.cancelScheduledValues(actx.currentTime); sortie.gain.setTargetAtTime(0, actx.currentTime, .4); setTimeout(() => { if (!son) actx.suspend(); }, 2000); } return; }
+  try { if (!actx) sonInit(); actx.resume(); } catch (e) { return; }
+  sortie.gain.cancelScheduledValues(actx.currentTime); sortie.gain.setTargetAtTime(VOL, actx.currentTime, 1.5);   // it comes up gently
+  sonCharge(); accord(); goutT = setTimeout(goutte, 3000); sonTour(); if (first) setTimeout(() => sonJoue('huard'), 14000);   // a loon soon after turning it on
 }
 $('son').onclick = () => { son = !son; try { localStorage.setItem('lacrapette-son', son ? '1' : '0'); } catch (e) {} sonBtn(); sonMarche(true); }; sonBtn();
 if (son) addEventListener('pointerdown', () => sonMarche(false), { once: true });   // a browser only lets sound start after a touch
@@ -306,7 +342,7 @@ document.addEventListener('visibilitychange', () => { if (actx && son) document.
 let lacKey = '', pad = { x: 0, s: 0 }, orignal = Math.random() < .3, pleut = false, pluieT = null;
 function lac(W, H, sc) {
   const key = [W, H, sc, orignal].join(); if (key === lacKey) return; lacKey = key;
-  if (!sc) { $('lac').innerHTML = ''; return; }
+  if (!sc) { $('lac').innerHTML = ''; pad = { x: 0, s: 0 }; return; }
   const hz = Math.round(sc * .66), land = W > H * 1.1, cx = W * (land ? .6 : .52), mh = hz * .5, mw = Math.min(W * .9, mh * 6.2), f = n => n.toFixed(1), k = sc / 120;
   $('houle').style.top = hz + 'px';
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -339,11 +375,11 @@ function lac(W, H, sc) {
   const shore = loin + mount(cx, mh, mw, 'url(#lm)', true) + bois(-10, W + 12, hz + 1, 5, 19, '#161c16', true) + `<rect x="0" y="${hz - 1}" width="${W}" height="3" fill="#161c16"/>` + elan + pointe, rh = mh * 1.9;
   let rip = ''; for (let i = 0; i < W / 110 + 3; i++) { const x = rnd() * W, y = hz + rh * .6 + rnd() * (H - hz - rh * .6), l = 40 + rnd() * 80; rip += `<path d="M${f(x)} ${f(y)}h${f(l)}"/>`; }
   // Paddy in his chaloupe, seen from behind, the bow toward the top left. The chaloupe has seen a few seasons.
-  const s = sc / 250, px = W * (land ? .2 : .74), py = hz + 36 * s + 10; pad = { x: px, s };
+  const s = sc / 250, px = W * (land ? .2 : .74), py = hz + 36 * s + 10; pad = { x: px, y: py, s, hz, W, H, rh: mh * 1.9, k };
   const an = '#2c3a29', an2 = '#212c1f', an3 = '#364532';
   const man = `<g transform="translate(${f(px)} ${f(py)}) scale(${s.toFixed(3)})"><path d="M-104 -30 Q-40 22 40 34 L92 -6 Q60 30 -20 26 Q-80 10 -104 -30Z" fill="#0b0e0b" opacity=".6"/><path d="M-100 -52 Q-40 -8 40 2 L84 -34 Q10 -70 -100 -52Z" fill="#2b2a24"/><path d="M-62 -40 L-34 -58" stroke="#59544a" stroke-width="7"/><path d="M14 -6 L58 -42" stroke="#59544a" stroke-width="8"/><path d="M84 -34 Q10 -70 -100 -52" fill="none" stroke="#8f8976" stroke-width="4"/>
-<path d="M-176 -150 Q-196 -70 -186 -14" fill="none" stroke="#c9cbb8" stroke-width="1.5" opacity=".7"/><g fill="none" stroke="#c9cbb8"><ellipse cx="-186" cy="-12" rx="12" ry="3" stroke-width="1.8" opacity=".6"/><ellipse cx="-186" cy="-12" rx="26" ry="6.500" stroke-width="1.5" opacity=".38"/><ellipse cx="-186" cy="-12" rx="44" ry="11" stroke-width="1.2" opacity=".22"/><ellipse cx="-186" cy="-12" rx="66" ry="16" opacity=".12"/></g>
-<path d="M-56 -64 L-176 -150" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/><path d="M-40 -10 Q-50 -80 -30 -96 Q-8 -108 16 -98 Q38 -84 32 -10Z" fill="${an}"/><path d="M6 -100 Q12 -60 8 -10" fill="none" stroke="${an2}" stroke-width="2.5"/><path d="M16 -98 Q38 -84 32 -10 L20 -10 Q26 -70 16 -98Z" fill="${an2}"/><path d="M-34 -94 Q-8 -80 20 -94 Q12 -110 -8 -110 Q-28 -110 -34 -94Z" fill="${an3}"/><path d="M-34 -86 Q-52 -82 -56 -64" fill="none" stroke="${an2}" stroke-width="15" stroke-linecap="round"/><circle cx="-57" cy="-63" r="6.500" fill="#d3a888"/>
+<g fill="none" stroke="#c9cbb8"><ellipse cx="-186" cy="-12" rx="12" ry="3" stroke-width="1.8" opacity=".6"/><ellipse cx="-186" cy="-12" rx="26" ry="6.500" stroke-width="1.5" opacity=".38"/><ellipse cx="-186" cy="-12" rx="44" ry="11" stroke-width="1.2" opacity=".22"/><ellipse cx="-186" cy="-12" rx="66" ry="16" opacity=".12"/></g>
+<g class="canne"><path d="M-176 -150 Q-196 -70 -186 -14" fill="none" stroke="#c9cbb8" stroke-width="1.5" opacity=".7"/><path d="M-56 -64 L-176 -150" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/></g><path d="M-40 -10 Q-50 -80 -30 -96 Q-8 -108 16 -98 Q38 -84 32 -10Z" fill="${an}"/><path d="M6 -100 Q12 -60 8 -10" fill="none" stroke="${an2}" stroke-width="2.5"/><path d="M16 -98 Q38 -84 32 -10 L20 -10 Q26 -70 16 -98Z" fill="${an2}"/><path d="M-34 -94 Q-8 -80 20 -94 Q12 -110 -8 -110 Q-28 -110 -34 -94Z" fill="${an3}"/><path d="M-34 -86 Q-52 -82 -56 -64" fill="none" stroke="${an2}" stroke-width="15" stroke-linecap="round"/><circle cx="-57" cy="-63" r="6.500" fill="#d3a888"/>
 <rect x="-16" y="-108" width="16" height="10" fill="#c99c7c"/><circle cx="-10" cy="-120" r="17" fill="#d3a888"/><ellipse cx="-3" cy="-117" rx="12" ry="14" fill="#e6e5dc"/><path d="M-27 -122 q-6 4 -3 10 q5 2 7 -3Z" fill="#d3a888"/><circle cx="-22" cy="-116" r="4.200" fill="#c99c7c"/><path d="M-29 -117 Q-30 -140 -10 -140 Q10 -140 9 -115 Q-8 -112 -29 -117Z" fill="#4a463a"/><path d="M-28 -124 Q-40 -126 -44 -120 Q-36 -117 -27 -118Z" fill="#39362c"/>
 <path d="M-100 -52 Q-40 -8 40 2 L36 30 Q-40 22 -92 -32Z" fill="#59544a"/><path d="M-58 -16 L-30 -4 L-32 12 L-56 0Z" fill="#6b6557"/><path d="M-10 4 L14 8 L13 20 L-10 16Z" fill="#474339"/><path d="M40 2 L84 -34 L78 -6 L36 30Z" fill="#48443b"/><path d="M-100 -52 Q-40 -8 40 2 L84 -34" fill="none" stroke="#8c8672" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-70 -34 l10 8 M-6 -4 l12 2 M52 -8 l9 -8" stroke="#5f5a4d" stroke-width="5" stroke-linecap="round"/><path d="M-94 -40 Q-40 6 38 16" fill="none" stroke="#4c483d" stroke-width="2.2"/><path d="M-80 -18 Q-36 14 30 24" fill="none" stroke="#403c33" stroke-width="1.6"/></g>`;
   $('lac').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>
@@ -356,6 +392,20 @@ function lac(W, H, sc) {
 <g mask="url(#lk)"><g transform="translate(0 ${2 * hz}) scale(1 -1)" opacity=".8" filter="url(#lb)">${shore}</g></g><path d="M0 ${hz + .5}h${W}" stroke="#8d907c" opacity=".5"/>
 <g stroke="#9a9d8a" stroke-width="1.2" stroke-linecap="round" opacity=".16">${rip}</g>${man}</svg>`;
 }
+// Small things happen on the water, far apart: the bobber stirs, a fish rises, a loon crosses along the far shore.
+const calme = matchMedia('(prefers-reduced-motion:reduce)').matches; let vieT = null;
+function rond(x, y, d, c, t) { for (const w of [0, 550]) setTimeout(() => { const e = document.createElement('div'); e.className = 'rond'; e.style.cssText = `left:${x}px;top:${y}px;--d:${d * (w ? 1.5 : 1)}px` + (c ? `;--c:${c}` : '') + (t ? `;--t:${t}s` : ''); $('vie').appendChild(e); e.onanimationend = () => e.remove(); }, w); }
+const ploc = () => { if (pad.s) rond(pad.x - 186 * pad.s, pad.y - 12 * pad.s, 150 * pad.s); };
+function tire(fort) { const l = $('lac'); l.classList.remove('tire'); void l.offsetWidth; l.classList.add('tire'); if (fort) ploc(); }
+function huard() {
+  if (!pad.s || $('vie').querySelector('.huard')) return; const k = pad.k, w = 26 * k, dir = Math.random() < .5 ? 1 : -1, e = document.createElement('div'), t = 50 + Math.random() * 25;
+  e.className = 'huard'; e.style.cssText = `top:${pad.hz + 3 * k}px;--t:${t}s;transform:translateX(${dir > 0 ? -w : pad.W}px)`;
+  e.innerHTML = `<svg width="${w.toFixed(1)}" height="${(w * .5).toFixed(1)}" viewBox="0 0 52 26" style="display:block;transform:scaleX(${dir})"><path d="M3 19 Q6 12 20 12 Q30 12 33 8 Q34 3 39 3 Q44 3 44 7 L51 8 L44 10 Q43 13 41 15 Q40 20 30 21 Q14 23 3 19Z" fill="#0e120e"/><path d="M36 13 q3 1 5 -1" stroke="#d9dccd" stroke-width="1.4" fill="none"/><path d="M0 22 h46" stroke="#a9ac9a" stroke-width="1" opacity=".5"/></svg>`;
+  $('vie').appendChild(e); void e.offsetWidth; e.classList.add('va'); e.style.transform = `translateX(${dir > 0 ? pad.W : -w}px)`;
+  setTimeout(() => e.remove(), t * 1000 + 500); if (son) setTimeout(() => sonJoue('huard'), 4000 + Math.random() * 8000);
+}
+function vie() { clearTimeout(vieT); if (calme) return; vieT = setTimeout(() => { if (!document.hidden && pad.s && S && !S.over) { const r = Math.random(); if (r < .42) ploc(); else if (r < .86) rond(pad.W * (.08 + Math.random() * .84), pad.hz + pad.rh * (.12 + Math.random() * .8), (26 + Math.random() * 30) * pad.k); else huard(); } vie(); }, 14000 + Math.random() * 22000); }
+vie();
 // When it pours it is rough. It comes without warning, lasts a while, and goes. Paddy keeps fishing.
 let secheT = null;
 function pluie(on) { pleut = !!on; const c = $('table').classList; c.toggle('pleut', pleut); clearTimeout(pluieT); clearTimeout(secheT); if (pleut) { c.add('mouille'); pluieT = setTimeout(() => pluie(false), 55000 + Math.random() * 60000); } else secheT = setTimeout(() => c.remove('mouille'), 6000); }
@@ -374,6 +424,7 @@ function draw() {
     len = k => Math.max(3, ...S.p[k].dis.map(x => x.length)), step = n => n < 7 ? .44 : Math.max(.34, .44 - (n - 6) * .025), L0 = len(0), L1 = len(1), s0 = step(L0), s1 = step(L1),
     mine = 1.4 + s0 * (L0 - 1), hers = 1.4 + s1 * (L1 - 1), low = innerHeight < 500, KP = .86, KS = .64,   // on its side: how large the discard piles and Paddy's cards are next to your hand
     cw = Math.max(court ? 35 : 38, two ? Math.min(150, (W - 72 - 7 * g) / (6 + 4 * KP), (H - (low ? 48 : 88)) / (KS * hers + KP * mine), (H - (low ? 60 : 150)) / 3.4) : Math.min(128, (W - 11 * g) / 6.5, (H - 250) / (.62 * hers + 1.4 + mine + 1.4))), small = cw * (two ? KS : .62), pw = cw * KP, t = $('table').style;
+  t.setProperty('--soir', S.over ? 0 : Math.min(.4, (S.n || 0) / 300 * .4).toFixed(3));   // evening comes on as the game goes
   $('table').classList.toggle('two', two); $('table').classList.toggle('low', two && low); t.setProperty('--small', small + 'px'); t.setProperty('--pw', pw + 'px');
   t.setProperty('--cw', cw + 'px'); t.setProperty('--big', cw + 'px'); t.setProperty('--gap', g + 'px'); t.setProperty('--f0', Math.min(.38, s0 - .06)); t.setProperty('--f1', Math.min(.38, s1 - .06));
   const me = S.turn === 0 && !S.over, sel = me && pick, okTo = b => sel && can(S, sel, b);
@@ -425,7 +476,10 @@ function begin(say = '') { if (run.who !== S.turn) run = { who: S.turn, cr: 0, a
 }
 function act(a, b, from) {
   const who = S.turn, c0 = cardOf(S, a), t0 = S.p.map(p => top(p.cr)), j0 = S.p.map(p => p.jok.length);
+  let full = null; if (b.t === 'mid' && S.mid[b.i] && S.mid[b.i].length === 12) { const r = document.querySelector(`[data-t="mid"][data-i="${b.i}"]`)?.getBoundingClientRect(), o = $('table').getBoundingClientRect(); if (r) full = { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top, d: r.width * 2.6 }; }
   if (S.turn === 0) hist.push(clone(S)); pick = null; note = ''; sure = false; const r = play(S, a, b); busy = true; glide(draw, from); save(); const now = S;
+  if (who === 1 && !calme) tire(a.t === 'cr');   // his rod answers when he plays, and the bobber stirs for a crapette card
+  if (full && !calme) rond(full.x, full.y, full.d, '#d9b45a', 1.6);   // a pile reaches its king and goes: the water remembers it for a moment
   // what Paddy has to say about it
   const roi = S.p.some((p, k) => { const t = top(p.cr); return t != null && t !== t0[k] && !joker(t) && rank(t) === 12; }), jq = who === 0 && joker(c0);   // you play a jonquière: he always has something to say
   if (a.t === 'cr') run.cr++; if (r === 'again') run.again++; if (who === 0 && b.t === 'mid') run.n = (run.n || 0) + 1; const long = who === 0 && b.t === 'mid' && run.n % STREAK === 0;   // a long streak: he always says so
@@ -440,9 +494,12 @@ function act(a, b, from) {
 }
 function pass() { S.turn = 1 - S.turn; begin(); }
 function paddy() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, S.n ? 700 : 2600); }   // when he starts the game, leave time to read why
-function finish(p) { S.over = true; busy = false; clearTimeout(suiteT); draw(); save(); dit(p === 1 ? 'gagne' : p === 0 ? 'perd' : 'nulle', true); p < 0 ? show(T.blockT, T.blockP, T.newg, T.close, start) : show(p ? T.lose : KIT.name() ? KIT.name() + (fr ? ' gagne !' : ' wins!') : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
+const score = () => { try { return Object.assign({ t: 0, p: 0, n: 0 }, JSON.parse(localStorage.getItem('lacrapette-score') || '{}')); } catch (e) { return { t: 0, p: 0, n: 0 }; } };
+const scoreTxt = () => { const c = score(); return c.t + c.p + c.n ? `${KIT.name() || (fr ? 'Toi' : 'You')} ${c.t} \u00B7 ${BOSS.nom} ${c.p}` + (c.n ? ` \u00B7 ${fr ? 'nulles' : 'draws'} ${c.n}` : '') : ''; };
+function finish(p) { if (!S.compte) { S.compte = 1; const c = score(); c[p === 0 ? 't' : p === 1 ? 'p' : 'n']++; try { localStorage.setItem('lacrapette-score', JSON.stringify(c)); } catch (e) {} } $('es').textContent = scoreTxt(); $('lac').classList.toggle('pris', p === 1);
+  S.over = true; busy = false; clearTimeout(suiteT); draw(); save(); dit(p === 1 ? 'gagne' : p === 0 ? 'perd' : 'nulle', true); p < 0 ? show(T.blockT, T.blockP, T.newg, T.close, start) : show(p ? T.lose : KIT.name() ? KIT.name() + (fr ? ' gagne !' : ' wins!') : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
 function show(h, t, a, b, fa) { $('eh').textContent = h; $('ep').textContent = t; $('e1').textContent = a; $('e2').textContent = b; $('e1').onclick = () => { $('end').classList.remove('on'); fa && fa(); }; $('e2').onclick = () => $('end').classList.remove('on'); $('end').classList.add('on'); }
-function start() { clearTimeout(tick); run = { who: -1, cr: 0, again: 0 }; orignal = Math.random() < .3; S = deal(); begin(S.egal ? (S.turn ? T.egalP : T.egalV) : S.turn ? T.basP : T.basV); if (S.p.some(p => { const t = top(p.cr); return t != null && rank(t) === 12; })) dit('roi', true); }
+function start() { clearTimeout(tick); $('lac').classList.remove('pris'); run = { who: -1, cr: 0, again: 0 }; orignal = Math.random() < .3; S = deal(); begin(S.egal ? (S.turn ? T.egalP : T.egalV) : S.turn ? T.basP : T.basV); if (S.p.some(p => { const t = top(p.cr); return t != null && rank(t) === 12; })) dit('roi', true); }
 // one tap plays a card in the middle when that is the only place for it. A hand card that could also be discarded is lifted: tapped again it goes to the middle, or a tap on a lit pile chooses.
 // A card that only fits the four piles is lifted too, and a second tap on a pile discards it, so a slip never ends the turn.
 function tap(a, e) {
@@ -470,7 +527,7 @@ $('newg').onclick = () => { if (S.over) return start(); show(T.sure, T.sureP, T.
 $('hint').onclick = () => { if (busy || S.turn || S.over) return; const m = best(S); if (!m) return hint($('go')); if (m[1].t === 'dis' || joker(cardOf(S, m[0]))) { pick = m[0]; draw(); } const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`); hint(document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`), z.querySelector('.card:last-child') || z); };
 addEventListener('kit-name', () => S && draw());
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => S && draw(), 80); }); document.fonts?.ready.then(() => S && draw());
-if (location.hash === '#test') window.X = { get son() { return { on: son, state: actx && actx.state, n: SONS.filter(o => o.b).length, last: sonLast }; }, sonJoue, get S() { return S; }, set S(v) { S = v; }, get busy() { return busy; }, act, pass, dit, pluie, set orignal(v) { orignal = v; draw(); }, TABLES, deal, fill, can, play, plays, throws, best, lacks, cardOf, start, locked, redeal, begin };
+if (location.hash === '#test') window.X = { goutte, accord, get actx() { return actx; }, ploc, huard, tire, rond, score, get pad() { return pad; }, get son() { return { on: son, state: actx && actx.state, n: SONS.filter(o => o.b).length, last: sonLast }; }, sonJoue, get S() { return S; }, set S(v) { S = v; }, get busy() { return busy; }, act, pass, dit, pluie, set orignal(v) { orignal = v; draw(); }, TABLES, deal, fill, can, play, plays, throws, best, lacks, cardOf, start, locked, redeal, begin };
 try { S = JSON.parse(localStorage.getItem('lacrapette-pige')); } catch (e) {}
 if (S && S.p && !S.over) { if (S.p[S.turn].cr.length || S.p[S.turn].hand.length) { run.who = S.turn; busy = S.turn === 1; draw(); if (S.turn === 1) paddy(); else if (!S.p[0].hand.length) begin(); } } else start();
 }
