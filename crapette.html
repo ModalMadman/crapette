@@ -109,8 +109,8 @@ const TABLES = [
     } }
 ];
 const BOSS = TABLES[0];
-const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', her: BOSS.nom, cr: 'Crapette', pige: 'Pige', jok: 'Jokers', dis: 'Discarte', next: n => `il faut ${n}`, fresh: 'as', basV: 'Plus basse crapette : à toi.', basP: 'Plus basse crapette : ' + BOSS.nom + '.', egalV: 'Même carte. Le sort : à toi.', egalP: 'Même carte. Le sort : ' + BOSS.nom + '.', yours: 'À toi de jouer', put: 'Touche une de tes quatre piles pour finir ton tour', two: 'Touche-la encore pour le milieu, ou une de tes piles', jput: 'Touche une pile du milieu pour le joker', stuck: 'Discarte une carte, ou passe', none: 'Aucune carte à jouer', pass: 'Passer', sure2: 'Oui, passer mon tour', stop: 'Tu ne peux pas jouer. Paddy continue.', herstop: 'Paddy ne peut pas jouer. À toi encore !', both: 'Personne ne peut jouer : nouvelles cartes pour tous', hers: 'Paddy joue…', again: 'Main vide : tu rejoues !', win: 'Tu gagnes !', winP: 'Ta crapette et ta main sont vides.', lose: 'Paddy gagne', loseP: 'Sa crapette et sa main sont vides.', block: 'Plus personne ne peut jouer', blockT: 'Partie nulle', blockP: 'Plus personne ne peut jouer ni discarter.', sure: 'Nouvelle partie ?', sureP: 'La partie en cours sera perdue.', no: 'Non, continuer', yes: 'Oui, recommencer', close: 'Fermer' }
-  : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: BOSS.nom, cr: 'Crapette', pige: 'Draw pile', jok: 'Jokers', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', basV: 'Lowest crapette: you start.', basP: 'Lowest crapette: ' + BOSS.nom + '.', egalV: 'Same card. Chance: you start.', egalP: 'Same card. Chance: ' + BOSS.nom + '.', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', two: 'Tap it again for the middle, or tap one of your piles', jput: 'Tap a middle pile for the joker', stuck: 'Discard a card, or pass', none: 'No card to play', pass: 'Pass', sure2: 'Yes, pass my turn', stop: 'You cannot play. Paddy carries on.', herstop: 'Paddy cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Paddy is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Paddy wins', loseP: 'His crapette and his hand are empty.', block: 'Nobody can play any more', blockT: 'A draw', blockP: 'Nobody can play or discard any more.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
+const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', her: BOSS.nom, cr: 'Crapette', pige: 'Pige', jok: 'Jokers', dis: 'Discarte', next: n => `il faut ${n}`, fresh: 'as', basV: 'Plus basse crapette : à toi.', basP: 'Plus basse crapette : ' + BOSS.nom + '.', egalV: 'Même carte. Le sort : à toi.', egalP: 'Même carte. Le sort : ' + BOSS.nom + '.', yours: 'À toi de jouer', put: 'Touche une de tes quatre piles pour finir ton tour', two: 'Touche-la encore pour le milieu, ou une de tes piles', jput: 'Joker : touche une pile du milieu, ou une des tiennes', stuck: 'Discarte une carte, ou passe', none: 'Aucune carte à jouer', pass: 'Passer', sure2: 'Oui, passer mon tour', stop: 'Tu ne peux pas jouer. Paddy continue.', herstop: 'Paddy ne peut pas jouer. À toi encore !', both: 'Personne ne peut jouer : nouvelles cartes pour tous', hers: 'Paddy joue…', again: 'Main vide : tu rejoues !', win: 'Tu gagnes !', winP: 'Ta crapette et ta main sont vides.', lose: 'Paddy gagne', loseP: 'Sa crapette et sa main sont vides.', block: 'Plus personne ne peut jouer', blockT: 'Partie nulle', blockP: 'Plus personne ne peut jouer ni discarter.', sure: 'Nouvelle partie ?', sureP: 'La partie en cours sera perdue.', no: 'Non, continuer', yes: 'Oui, recommencer', close: 'Fermer' }
+  : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: BOSS.nom, cr: 'Crapette', pige: 'Draw pile', jok: 'Jokers', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', basV: 'Lowest crapette: you start.', basP: 'Lowest crapette: ' + BOSS.nom + '.', egalV: 'Same card. Chance: you start.', egalP: 'Same card. Chance: ' + BOSS.nom + '.', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', two: 'Tap it again for the middle, or tap one of your piles', jput: 'Joker: tap a middle pile, or one of yours', stuck: 'Discard a card, or pass', none: 'No card to play', pass: 'Pass', sure2: 'Yes, pass my turn', stop: 'You cannot play. Paddy carries on.', herstop: 'Paddy cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Paddy is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Paddy wins', loseP: 'His crapette and his hand are empty.', block: 'Nobody can play any more', blockT: 'A draw', blockP: 'Nobody can play or discard any more.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
  $('hint').textContent = T.hint;  
 
 // ---------- the rules ----------
@@ -127,11 +127,13 @@ function fill(s, p) { const got = []; while (p.hand.length < HAND) { if (!s.pige
 const flipJokers = p => { while (p.cr.length && joker(top(p.cr))) p.jok.push(p.cr.pop()); };   // a joker turned up in the crapette is set aside
 const cardOf = (s, a) => { const p = s.p[s.turn]; return a.t === 'cr' ? top(p.cr) : a.t === 'dis' ? top(p.dis[a.i]) : a.c; };
 // b: {t:'mid', i} (i === mid.length starts a pile) or {t:'dis', i}
+const val = x => { for (let i = x.length - 1; i >= 0; i--) if (!joker(x[i])) return rank(x[i]); return null; };   // what a discard pile counts as: its top card, looking under any joker
 function can(s, a, b) {
   const c = cardOf(s, a); if (c == null) return false;
   if (b.t === 'mid') { const m = s.mid[b.i]; if (b.i > s.mid.length) return false; return joker(c) || rank(c) === (m ? m.length : 0); }
-  if (b.t !== 'dis' || a.t !== 'hand' || joker(c)) return false;
-  const t = top(s.p[s.turn].dis[b.i]); return t == null || rank(t) === rank(c) || rank(t) === rank(c) + 1;
+  if (b.t !== 'dis' || a.t !== 'hand') return false;
+  // A joker may be discarded on any of your piles. There it takes the value of the card it covers; on an empty pile it has none, and anything may follow it.
+  const v = val(s.p[s.turn].dis[b.i]); return joker(c) || v == null || v === rank(c) || v === rank(c) + 1;
 }
 // plays a card; returns 'again' (empty hand, new cards, same player), 'turn' (discarded), 'win' or ''
 function play(s, a, b) {
@@ -145,7 +147,7 @@ function play(s, a, b) {
 const mids = s => [...s.mid.keys(), s.mid.length].map(i => ({ t: 'mid', i })), piles = [0, 1, 2, 3].map(i => ({ t: 'dis', i }));
 const hands = s => s.p[s.turn].hand.map(c => ({ t: 'hand', c }));
 const plays = s => { const o = []; for (const a of [{ t: 'cr' }, ...piles, ...hands(s), ...s.p[s.turn].jok.map(c => ({ t: 'jok', c }))]) for (const b of mids(s)) if (can(s, a, b)) { o.push([a, b]); } return o; };
-const throws = s => { const o = []; for (const a of hands(s)) for (const b of piles) if (can(s, a, b)) o.push([a, b]); return o; };
+const throws = s => { const o = []; for (const a of hands(s)) if (!joker(a.c)) for (const b of piles) if (can(s, a, b)) o.push([a, b]); return o; };   // a joker can be discarded, but neither Paddy nor the hint ever thinks of it
 const locked = (s, k) => { const t = s.turn; s.turn = k; const r = !plays(s).length && !throws(s).length; s.turn = t; return r; };
 // when neither player can place a single card, both hands go back into the pige and five new cards are drawn
 function redeal(s) { s.pige = shuffle([...s.pige, ...s.done, ...s.p[0].hand, ...s.p[1].hand]); s.done = []; s.p.forEach(p => { p.hand = []; }); s.p.forEach(p => fill(s, p)); s.re = (s.re || 0) + 1; }
@@ -398,7 +400,7 @@ function lac(W, H, sc) {
 <g stroke="#9a9d8a" stroke-width="1.2" stroke-linecap="round" opacity=".16">${rip}</g>${man}</svg>`;
 }
 // Small things happen on the water, far apart: the bobber stirs, a fish rises, a loon crosses along the far shore.
-const calme = matchMedia('(prefers-reduced-motion:reduce)').matches; let vieT = null;
+const non = k => mem(k, '') === '0', calme = matchMedia('(prefers-reduced-motion:reduce)').matches || non('lacrapette-vie'); let vieT = null;   // the Options page can turn the life of the lake, the evening and the rain off
 function rond(x, y, d, c, t) { for (const w of [0, 550]) setTimeout(() => { const e = document.createElement('div'); e.className = 'rond'; e.style.cssText = `left:${x}px;top:${y}px;--d:${d * (w ? 1.5 : 1)}px` + (c ? `;--c:${c}` : '') + (t ? `;--t:${t}s` : ''); $('vie').appendChild(e); e.onanimationend = () => e.remove(); }, w); }
 const ploc = () => { if (pad.s) rond(pad.x - 186 * pad.s, pad.y - 12 * pad.s, 150 * pad.s); };
 function tire(fort) { const l = $('lac'); l.classList.remove('tire'); void l.offsetWidth; l.classList.add('tire'); if (fort) ploc(); }
@@ -414,7 +416,7 @@ vie();
 // When it pours it is rough. It comes without warning, lasts a while, and goes. Paddy keeps fishing.
 let secheT = null;
 function pluie(on) { pleut = !!on; const c = $('table').classList; c.toggle('pleut', pleut); clearTimeout(pluieT); clearTimeout(secheT); if (pleut) { c.add('mouille'); pluieT = setTimeout(() => pluie(false), 55000 + Math.random() * 60000); } else secheT = setTimeout(() => c.remove('mouille'), 6000); }
-const meteo = () => { if (!pleut && Math.random() < .035) pluie(true); };
+const meteo = () => { if (!pleut && !non('lacrapette-pluie') && Math.random() < .035) pluie(true); };
 
 // ---------- drawing ----------
 const ORDRES = fr ? ['Trier \u21C5', 'A \u2192 K', 'K \u2192 A'] : ['Sort \u21C5', 'A \u2192 K', 'K \u2192 A']; let ordre = +mem('lacrapette-ordre', '0') % 3 || 0;   // as drawn, lowest first, highest first
@@ -430,7 +432,7 @@ function draw() {
     len = k => Math.max(3, ...S.p[k].dis.map(x => x.length)), step = n => n < 7 ? .44 : Math.max(.34, .44 - (n - 6) * .025), L0 = len(0), L1 = len(1), s0 = step(L0), s1 = step(L1),
     mine = 1.4 + s0 * (L0 - 1), hers = 1.4 + s1 * (L1 - 1), low = innerHeight < 500, KP = .86, KS = .64,   // on its side: how large the discard piles and Paddy's cards are next to your hand
     cw = Math.max(court ? 35 : 38, two ? Math.min(150, (W - 72 - 7 * g) / (6 + 4 * KP), (H - (low ? 48 : 88)) / (KS * hers + KP * mine), (H - (low ? 60 : 150)) / 3.4) : Math.min(128, (W - 11 * g) / 6.5, (H - 250) / (.62 * hers + 1.4 + mine + 1.4))), small = cw * (two ? KS : .62), pw = cw * KP, t = $('table').style;
-  t.setProperty('--soir', S.over ? 0 : Math.min(.4, (S.n || 0) / 300 * .4).toFixed(3));   // evening comes on as the game goes
+  t.setProperty('--soir', S.over || non('lacrapette-soir') ? 0 : Math.min(.4, (S.n || 0) / 300 * .4).toFixed(3));   // evening comes on as the game goes
   $('table').classList.toggle('two', two); $('table').classList.toggle('low', two && low); t.setProperty('--small', small + 'px'); t.setProperty('--pw', pw + 'px');
   t.setProperty('--cw', cw + 'px'); t.setProperty('--big', cw + 'px'); t.setProperty('--gap', g + 'px'); t.setProperty('--f0', Math.min(.38, s0 - .06)); t.setProperty('--f1', Math.min(.38, s1 - .06));
   const me = S.turn === 0 && !S.over, sel = me && pick, okTo = b => sel && can(S, sel, b);

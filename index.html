@@ -65,9 +65,9 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
   <h1 class="sign">La crapette<i></i></h1>
   <p class="lead" id="lead"></p>
   <div id="cabs"></div>
-  <div class="opts"><button id="who0"></button><button id="sex"></button><button id="lang"></button><button id="skin"></button><button id="easy"></button></div>
+  <div class="opts"><button id="who0"></button><button id="sex"></button><button id="lang"></button><button id="skin"></button><button id="easy"></button><button id="ovie"></button><button id="osoir"></button><button id="opluie"></button><button id="olecon"></button><button id="oscore"></button></div>
   <p id="inst" hidden></p>
-  <p class="ver" id="ver">Version 2026-12-25.15</p>
+  <p class="ver" id="ver">Version 2026-12-25.16</p>
 </main>
 <section id="room" hidden>
   <header><button id="out"></button><b id="name"></b><div class="rt"><button id="who"></button><button id="how"></button></div></header>
@@ -94,9 +94,10 @@ const RULES = {
     'Tu peux aussi ne rien jouer : touche Passer. Si tu ne peux pas jouer du tout, Paddy continue jusqu’à ce que tu puisses.',
     'Au début de ton tour, tu piges pour avoir 5 cartes. Si tu vides ta main, tu rejoues, même en discartant.',
     'Le joker remplace n’importe quelle carte. Touche-le, puis touche une pile du milieu. Ceux de ta crapette sont mis de côté pour plus tard.',
+    'Un joker peut aussi être discarté sur une de tes piles. Il prend la valeur de la carte qu’il couvre. Sur une pile vide, il n’en a pas : n’importe quelle carte peut suivre.',
     'Celui dont la crapette montre la carte la plus basse commence.',
     'Si plus personne ne peut jouer ni discarter, la partie est nulle.',
-    'Le bouton Trier, sous votre main, range vos cartes : comme elles sont pigées, de l’as au roi, ou du roi à l’as.']]
+    'Le bouton Trier, sous ta main, range tes cartes : comme elles sont pigées, de l’as au roi, ou du roi à l’as.']]
     : ['Empty your crapette and your hand before Paddy does.', [
     'Your crapette is the big pile on the left. Only its top card shows.',
     'In the middle, piles go up from ace to king, whatever the suit. Under each pile you see the card it needs. An ace starts a new pile.',
@@ -108,6 +109,7 @@ const RULES = {
     'You may also play nothing: tap Pass. If you cannot play at all, Paddy carries on until you can.',
     'At the start of your turn you draw up to 5 cards. If you empty your hand, you play again, even by discarding.',
     'The joker stands for any card. Tap it, then tap a middle pile. Those from your crapette are put aside for later.',
+    'A joker can also be discarded on one of your piles. It takes the value of the card it covers. On an empty pile it has none: any card may follow.',
     'Whoever\u2019s crapette shows the lowest card starts.',
     'If nobody can play or discard any more, the game is a draw.',
     'The Sort button under your hand arranges your cards: as drawn, ace to king, or king to ace.']]
@@ -159,6 +161,13 @@ $('lang').onclick = () => { set('dame-lang', fr ? 'en' : 'fr'); set('lang-chosen
 const SX = ['', 'h', 'f'], sexe = () => { const x = KIT.get('player-sex', ''); $('sex').textContent = fr ? (x === 'h' ? 'Je suis un homme' : x === 'f' ? 'Je suis une femme' : 'Homme ou femme ?') : (x === 'h' ? 'I am a man' : x === 'f' ? 'I am a woman' : 'Man or woman?'); }; sexe();
 $('sex').onclick = () => { set('player-sex', SX[(SX.indexOf(KIT.get('player-sex', '')) + 1) % 3]); sexe(); };
 $('easy').textContent = W.easy(KIT.easy); $('easy').onclick = () => { set('easy-touch', KIT.easy ? '0' : '1'); location.reload(); };
+// what each player likes: the life of the lake, the evening coming on, the rain. All on unless turned off here.
+const GOUTS = [['ovie', 'lacrapette-vie', 'Le lac bouge', 'The lake moves'], ['osoir', 'lacrapette-soir', 'Le soir tombe', 'Evening falls'], ['opluie', 'lacrapette-pluie', 'La pluie', 'Rain']];
+GOUTS.forEach(([id, k, f, e]) => { const say = () => { const on = KIT.get(k, '') !== '0'; $(id).textContent = (fr ? f + ' : ' : e + ': ') + (on ? (fr ? 'oui' : 'on') : (fr ? 'non' : 'off')); }; say(); $(id).onclick = () => { set(k, KIT.get(k, '') === '0' ? '1' : '0'); say(); }; });
+$('olecon').textContent = fr ? 'Revoir la leçon' : 'See the lesson again'; $('olecon').onclick = () => { set('lacrapette-lecon', '{"n":0}'); $('olecon').textContent = fr ? 'Leçon : à la prochaine partie' : 'Lesson: in your next game'; };
+const pts = () => { let c = {}; try { c = JSON.parse(localStorage.getItem('lacrapette-score') || '{}'); } catch (e) {} return (c.t || 0) + (c.p || 0) + (c.n || 0) ? `${KIT.name() || (fr ? 'Toi' : 'You')} ${c.t || 0} \u00B7 Paddy ${c.p || 0}` : ''; };
+const score0 = () => { const p = pts(); $('oscore').hidden = !p; $('oscore').textContent = (fr ? 'Effacer le score (' : 'Clear the score (') + p + ')'; }; score0();
+$('oscore').onclick = () => { try { localStorage.removeItem('lacrapette-score'); } catch (e) {} score0(); };
 // the player's name: the same in every game, changed from the menu or from the bar above a game
 const box = document.createElement('div'); box.className = 'dlg'; box.id = 'ask'; box.hidden = true;
 box.innerHTML = `<div class="box"><form><h2>${fr ? 'Ton nom' : 'Your name'}</h2><input id="nm" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${fr ? 'Ton nom' : 'Your name'}"><div class="row"><button type="button" id="nx">${fr ? 'Annuler' : 'Cancel'}</button><button type="submit">OK</button></div></form></div>`; document.body.append(box);
@@ -176,7 +185,7 @@ let frame = null, now = null, stale = false;
 function leave() { if (!frame) return; try { frame.contentWindow.dispatchEvent(new Event('pagehide')); } catch (e) {} frame.remove(); frame = null; now = null; }
 function show() {
   const g = GAMES.find(g => g[0] === location.hash.slice(1));
-  if (!g) { leave(); $('rules').hidden = true; $('room').hidden = true; $('menu').hidden = false; lay(); if (stale) location.reload(); return; }
+  if (!g) { leave(); $('rules').hidden = true; $('room').hidden = true; $('menu').hidden = false; score0(); lay(); if (stale) location.reload(); return; }
   if (now === g[0]) return; leave(); now = g[0];
   $('name').textContent = fr ? g[1] : g[2]; $('menu').hidden = true; $('room').hidden = false;
   frame = document.createElement('iframe'); frame.src = g[0] + '.html'; frame.title = fr ? g[1] : g[2]; $('room').append(frame);
