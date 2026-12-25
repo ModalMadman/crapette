@@ -73,6 +73,7 @@ html.g-crapette:root{color-scheme:dark;--k-page:#151915!important;--k-paper:#1f2
 @media(max-width:560px){#mot span{font-size:17px;padding:7px 14px}}
 @media(min-width:561px) and (max-width:760px){.btns{gap:8px!important;flex-wrap:nowrap}.btns button{padding-inline:12px!important;font-size:17px!important;white-space:nowrap}.btns button.main{min-width:110px}}
 html.court .btns{gap:6px!important}html.court .btns button{min-height:38px!important;font-size:16px!important}html.court header{padding-block:4px!important}
+html.petit .btns{flex-wrap:nowrap!important;gap:6px!important;width:100%;justify-content:center}html.petit .btns button{padding-inline:11px!important;font-size:16px!important;min-height:44px!important;white-space:nowrap}html.petit .btns button.main{min-width:0;padding-inline:16px!important}html.petit #undo{font-size:22px!important}
 #son{padding:0 14px;font-size:24px;line-height:1}#son:not(.off){color:var(--acc);border-color:var(--acc)!important}#son.off{opacity:.45}
 #tri{min-height:44px;padding:0 14px;border-radius:24px;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700;font-size:16px;white-space:nowrap;flex:none}
 @media(max-width:560px){#say{gap:8px;padding:4px 8px}#msg{font-size:16px;line-height:1.12;flex:1;min-width:0;max-height:54px;overflow:hidden}#tri{padding:0 10px;font-size:14px}#go{padding:0 16px;font-size:19px;min-height:50px;flex:none}#go.soft{font-size:17px;min-height:48px}}
@@ -110,7 +111,7 @@ const TABLES = [
 const BOSS = TABLES[0];
 const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', her: BOSS.nom, cr: 'Crapette', pige: 'Pige', jok: 'Jokers', dis: 'Discarte', next: n => `il faut ${n}`, fresh: 'as', basV: 'Plus basse crapette : à toi.', basP: 'Plus basse crapette : ' + BOSS.nom + '.', egalV: 'Même carte. Le sort : à toi.', egalP: 'Même carte. Le sort : ' + BOSS.nom + '.', yours: 'À toi de jouer', put: 'Touche une de tes quatre piles pour finir ton tour', two: 'Touche-la encore pour le milieu, ou une de tes piles', jput: 'Touche une pile du milieu pour le joker', stuck: 'Discarte une carte, ou passe', none: 'Aucune carte à jouer', pass: 'Passer', sure2: 'Oui, passer mon tour', stop: 'Tu ne peux pas jouer. Paddy continue.', herstop: 'Paddy ne peut pas jouer. À toi encore !', both: 'Personne ne peut jouer : nouvelles cartes pour tous', hers: 'Paddy joue…', again: 'Main vide : tu rejoues !', win: 'Tu gagnes !', winP: 'Ta crapette et ta main sont vides.', lose: 'Paddy gagne', loseP: 'Sa crapette et sa main sont vides.', block: 'Plus personne ne peut jouer', blockT: 'Partie nulle', blockP: 'Plus personne ne peut jouer ni discarter.', sure: 'Nouvelle partie ?', sureP: 'La partie en cours sera perdue.', no: 'Non, continuer', yes: 'Oui, recommencer', close: 'Fermer' }
   : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: BOSS.nom, cr: 'Crapette', pige: 'Draw pile', jok: 'Jokers', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', basV: 'Lowest crapette: you start.', basP: 'Lowest crapette: ' + BOSS.nom + '.', egalV: 'Same card. Chance: you start.', egalP: 'Same card. Chance: ' + BOSS.nom + '.', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', two: 'Tap it again for the middle, or tap one of your piles', jput: 'Tap a middle pile for the joker', stuck: 'Discard a card, or pass', none: 'No card to play', pass: 'Pass', sure2: 'Yes, pass my turn', stop: 'You cannot play. Paddy carries on.', herstop: 'Paddy cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Paddy is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Paddy wins', loseP: 'His crapette and his hand are empty.', block: 'Nobody can play any more', blockT: 'A draw', blockP: 'Nobody can play or discard any more.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
-$('undo').textContent = T.undo; $('hint').textContent = T.hint; $('newg').textContent = T.newg; 
+ $('hint').textContent = T.hint;  
 
 // ---------- the rules ----------
 // Two packs with their jokers. Pack 1 (0..51, jokers 104, 105): 5 cards each, the rest is the pige. Pack 2 (52..103, jokers 106, 107): half each, the crapettes.
@@ -273,7 +274,11 @@ function dit(k, sur) {
 }
 const ouMot = () => { const h = $('hand'), m = $('mot'); m.style.top = Math.max(0, h.offsetTop - m.offsetHeight - 6) + 'px'; };   // just above your hand
 const chieux = sur => { clearTimeout(suiteT); if (!dit('marde', sur)) return; const x = mem('player-sex', ''); if (x) suiteT = setTimeout(() => dit(x === 'f' ? 'chieuse' : 'chieux', true), 3000); };
-const jaseBtn = () => { $('jase').textContent = fr ? (muet ? 'Paddy : muet' : 'Paddy : jase') : (muet ? 'Paddy: quiet' : 'Paddy: talks'); };
+// On a phone held upright the five buttons share one row with short names, which leaves more of the screen to the cards.
+let petit = false;
+const jaseBtn = () => { const long = fr ? (muet ? 'Paddy : muet' : 'Paddy : jase') : (muet ? 'Paddy: quiet' : 'Paddy: talks'), b = $('jase'); b.textContent = petit ? (fr ? (muet ? 'Muet' : 'Jase') : (muet ? 'Quiet' : 'Talks')) : long; b.setAttribute('aria-label', long); };
+function noms() { const p = innerWidth <= 560 && innerHeight > innerWidth; if (p === petit && $('undo').textContent) return; petit = p; document.documentElement.classList.toggle('petit', p);
+  $('undo').textContent = p ? '\u21B6' : T.undo; $('undo').setAttribute('aria-label', T.undo); $('newg').textContent = p ? (fr ? 'Nouvelle' : 'New') : T.newg; $('newg').setAttribute('aria-label', T.newg); jaseBtn(); }
 $('jase').onclick = () => { muet = !muet; try { localStorage.setItem('lacrapette-muet', muet ? '1' : '0'); } catch (e) {} if (muet) { $('bub').classList.remove('on'); $('mot').classList.remove('on'); } jaseBtn(); }; jaseBtn();
 
 // ---------- the sound of the lake ----------
@@ -417,6 +422,7 @@ let S, hist = [], busy = false, tick = null, pick = null, note = '', sure = fals
 const html = (c, at, cls) => joker(c) ? `<div class="card jk ${cls || ''}" data-c="${c}" ${at}><span class="i">JOKER</span><span class="c">\u2605\uFE0E</span></div>` : CARDS.html(c, at, cls);
 const save = () => { try { localStorage.setItem('lacrapette-pige', JSON.stringify(S)); } catch (e) {} };
 function draw() {
+  noms();
   const court = innerHeight < 625 && innerHeight > innerWidth; document.documentElement.classList.toggle('court', court);   // a short phone held upright: everything a little tighter
   const SC = innerHeight < 500 ? 0 : court ? Math.max(40, Math.round(innerHeight * .13) - 30) : Math.round(innerHeight < 720 ? Math.max(72, innerHeight * .13) : Math.max(96, Math.min(160, innerHeight * .18)));   // the strip of sky and far shore
   const W = innerWidth - 22, H = innerHeight - $('table').getBoundingClientRect().top - 70 - SC, g = Math.max(5, Math.min(11, innerWidth * .013)), two = innerWidth > innerHeight && (innerWidth >= 900 || innerHeight < 500), 
