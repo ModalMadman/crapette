@@ -67,7 +67,7 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
   <div id="cabs"></div>
   <div class="opts"><button id="who0"></button><button id="sex"></button><button id="lang"></button><button id="skin"></button><button id="easy"></button><button id="ovie"></button><button id="osoir"></button><button id="opluie"></button><button id="olecon"></button><button id="oscore"></button></div>
   <p id="inst" hidden></p>
-  <p class="ver" id="ver">Version 2026-12-26.18</p>
+  <p class="ver" id="ver">Version 2026-12-26.19</p>
 </main>
 <section id="room" hidden>
   <header><button id="out"></button><b id="name"></b><div class="rt"><button id="who"></button><button id="how"></button></div></header>
@@ -89,7 +89,7 @@ const RULES = {
     'Touche une carte pour la jouer au milieu : celle de ta crapette d’abord, puis ta main ou le dessus de tes quatre piles.',
     'Si une carte de ta main peut aussi aller sur une de tes piles, elle se lève et le jeu attend. Touche-la encore pour la jouer au milieu, ou touche la pile de ton choix.',
     'Joue des suites pour arriver à ta crapette. Exemple : pour un valet, monte jusqu’au 10 avec ta main et tes quatre piles, où toutes les cartes restent visibles.',
-    'Si rien ne va, discarte pour finir ton tour : touche une carte de ta main, puis une de tes quatre piles.',
+    'Si rien ne va, discarte pour finir ton tour : touche une carte de ta main, puis une de tes quatre piles. S’il reste quelque chose à jouer au milieu, touche la pile deux fois.',
     'Sur tes quatre piles, on met la même carte ou une carte juste en dessous. Exemple : un 8 ou un 7 sur un 8. Une pile vide prend tout.',
     'Tu peux aussi ne rien jouer : touche Passer. Si tu ne peux pas jouer du tout, Paddy continue jusqu’à ce que tu puisses.',
     'Au début de ton tour, tu piges pour avoir 5 cartes. Si tu vides ta main, tu rejoues, même en discartant.',
@@ -104,7 +104,7 @@ const RULES = {
     'Tap a card to play it in the middle: your crapette first, then your hand or the top of your four piles.',
     'If a card in your hand could also go on one of your piles, it lifts and the game waits. Tap it again to play it in the middle, or tap the pile you want.',
     'Play runs to reach your crapette card. Example: for a jack, build up to 10 from your hand and your four piles, where every card stays visible.',
-    'If nothing goes, discard to end your turn: tap a card in your hand, then one of your four piles.',
+    'If nothing goes, discard to end your turn: tap a card in your hand, then one of your four piles. If something can still go to the middle, tap the pile twice.',
     'Your four piles take the same card or the one just below. Example: an 8 or a 7 on an 8. An empty pile takes anything.',
     'You may also play nothing: tap Pass. If you cannot play at all, Paddy carries on until you can.',
     'At the start of your turn you draw up to 5 cards. If you empty your hand, you play again, even by discarding.',
