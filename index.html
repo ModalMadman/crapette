@@ -67,7 +67,7 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
   <div id="cabs"></div>
   <div class="opts"><button id="who0"></button><button id="sex"></button><button id="lang"></button><button id="skin"></button><button id="easy"></button><button id="ovie"></button><button id="osoir"></button><button id="opluie"></button><button id="olecon"></button><button id="oscore"></button></div>
   <p id="inst" hidden></p>
-  <p class="ver" id="ver">Version 2026-12-25.16</p>
+  <p class="ver" id="ver">Version 2026-12-26.18</p>
 </main>
 <section id="room" hidden>
   <header><button id="out"></button><b id="name"></b><div class="rt"><button id="who"></button><button id="how"></button></div></header>
@@ -78,8 +78,8 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
 {
 const fr = KIT.lang === 'fr', $ = id => document.getElementById(id);
 const W = fr
-  ? { lead: 'Touche Paddy pour jouer', other: 'English', look: 'Apparence', skins: { auto: 'Auto', day: 'Jour', night: 'Nuit' }, easy: v => `Toucher facile : ${v ? 'Oui' : 'Non'}`, out: '\u2039 Options', how: 'Règles', ok: 'Jouer', inst: '<b>Pour installer La crapette</b>Dans Safari, touche Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil ».' }
-  : { lead: 'Tap Paddy to play', other: 'Français', look: 'Look', skins: { auto: 'Auto', day: 'Day', night: 'Night' }, easy: v => `Easy touch: ${v ? 'On' : 'Off'}`, out: '\u2039 Options', how: 'Rules', ok: 'Play', inst: '<b>To install La crapette</b>In Safari, tap Share (the square with an arrow pointing up), then Add to Home Screen.' };
+  ? { lead: 'Touche Paddy pour jouer', other: 'Langue / Language : français', look: 'Apparence', skins: { auto: 'Auto', day: 'Jour', night: 'Nuit' }, easy: v => `Toucher facile : ${v ? 'Oui' : 'Non'}`, out: '\u2039 Options', how: 'Règles', ok: 'Jouer', inst: '<b>Pour installer La crapette</b>Dans Safari, touche Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil ».' }
+  : { lead: 'Tap Paddy to play', other: 'Language / Langue: English', look: 'Look', skins: { auto: 'Auto', day: 'Day', night: 'Night' }, easy: v => `Easy touch: ${v ? 'On' : 'Off'}`, out: '\u2039 Options', how: 'Rules', ok: 'Play', inst: '<b>To install La crapette</b>In Safari, tap Share (the square with an arrow pointing up), then Add to Home Screen.' };
 
 // ---------- rules ----------
 const RULES = {

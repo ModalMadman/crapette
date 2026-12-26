@@ -536,7 +536,7 @@ $('undo').onclick = () => { if (busy || !hist.length || S.turn) return; const h 
 $('newg').onclick = () => { if (S.over) return start(); show(T.sure, T.sureP, T.no, T.yes, null); $('e2').onclick = () => { $('end').classList.remove('on'); start(); }; };
 const allume = m => { if (!m) return hint($('go')); const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`), c = document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`); if (z && c) hint(c, z.querySelector('.card:last-child') || z); };   // lights a card and where it goes
 function montre(m) { if (!m) return hint($('go')); if (m[1].t === 'dis' || joker(cardOf(S, m[0]))) { pick = m[0]; draw(); } const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`); hint(document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`), z.querySelector('.card:last-child') || z); }
-$('hint').onclick = () => { if (busy || S.turn || S.over) return; montre(best(S)); };
+$('hint').onclick = () => { if (busy || S.turn || S.over) return; montre(best(S, true)); };
 // The first game on a device is a lesson: the game lights a good card and says why, a few times for each kind of move, then leaves you to it.
 const LECON = fr ? { cr: 'Ta crapette d\u2019abord.', mid: 'Cette carte va au milieu.', jok: 'Le joker remplace une carte : touche la pile allumée.', dis: 'Plus rien ne va : touche une pile allumée.', rien: 'Rien à jouer : touche Passer.' }
   : { cr: 'Your crapette first.', mid: 'This card goes to the middle.', jok: 'The joker stands for a card: tap the lit pile.', dis: 'Nothing else fits: tap a lit pile.', rien: 'Nothing to play: tap Pass.' };
@@ -544,7 +544,7 @@ const FOIS = { cr: 3, mid: 4, jok: 2, dis: 2, rien: 1 }, ASSEZ = 50;   // how ma
 let leconM = null, leconT = null, vu = (() => { try { const v = JSON.parse(localStorage.getItem('lacrapette-lecon') || 'null'); if (v && typeof v === 'object') return v; return localStorage.getItem('lacrapette-pige') || localStorage.getItem('lacrapette-score') ? { n: ASSEZ } : { n: 0 }; } catch (e) { return { n: ASSEZ }; } })();
 const leconFinie = () => vu.n >= ASSEZ || Object.keys(FOIS).every(k => (vu[k] || 0) >= FOIS[k]);
 function lecon() { clearTimeout(leconT); if (leconFinie()) return; leconT = setTimeout(() => { if (busy || S.turn || S.over || leconFinie()) return;
-  const m = best(S, false, 60, 220), k = !m ? 'rien' : m[1].t === 'dis' ? 'dis' : joker(cardOf(S, m[0])) ? 'jok' : m[0].t === 'cr' ? 'cr' : 'mid'; vu.n++; const show = (vu[k] || 0) < FOIS[k]; if (show) vu[k] = (vu[k] || 0) + 1; try { localStorage.setItem('lacrapette-lecon', JSON.stringify(vu)); } catch (e) {} if (!show) return;
+  const m = best(S, true, 60, 220), k = !m ? 'rien' : m[1].t === 'dis' ? 'dis' : joker(cardOf(S, m[0])) ? 'jok' : m[0].t === 'cr' ? 'cr' : 'mid'; vu.n++; const show = (vu[k] || 0) < FOIS[k]; if (show) vu[k] = (vu[k] || 0) + 1; try { localStorage.setItem('lacrapette-lecon', JSON.stringify(vu)); } catch (e) {} if (!show) return;
   note = LECON[k]; leconM = { m, s: S, n: S.n, txt: note }; pick = m && (k === 'dis' || k === 'jok') ? m[0] : null; draw(); }, 500); }   // a discard or a joker needs two taps: the card is lifted already, the pile is lit
 addEventListener('kit-name', () => S && draw());
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => S && draw(), 80); }); document.fonts?.ready.then(() => S && draw());
