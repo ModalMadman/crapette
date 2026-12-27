@@ -513,12 +513,11 @@ function start() { clearTimeout(tick); $('lac').classList.remove('pris'); run = 
 // one tap plays a card in the middle when that is the only place for it. A hand card that could also be discarded is lifted: tapped again it goes to the middle, or a tap on a lit pile chooses.
 // A card that only fits the four piles is lifted too, and a second tap on a pile discards it, so a slip never ends the turn.
 // A tap on one of your piles while a card is lifted. A discard ends the turn and cannot be undone, so it is never a surprise:
-// the pile's own top card goes to the middle if it can (that can be undone); while anything else can still be played, the discard wants a second tap.
+// while anything can still be played to the middle, it wants a second tap. The pile's own card never moves: with a card lifted, a tap on a pile is only ever about that card.
 let arme = null, conseil = null;   // the discard waiting for its second tap; the discard the hint or the lesson has just shown, which one tap does
 const meme = (x, i) => x && x.s === S && x.n === S.n && x.i === i && pick && x.c === pick.c;
 function jette(i) {
   const b = { t: 'dis', i }; if (meme(conseil, i) || meme(arme, i) || !plays(S).length) return act(pick, b);
-  const m = S.p[0].dis[i].length && !joker(top(S.p[0].dis[i])) ? mids(S).find(m => can(S, b, m)) : null; if (m) return act(b, m);
   arme = { s: S, n: S.n, i, c: pick.c }; conseil = leconM = null; draw(); hint(document.querySelector(`[data-t="dis"][data-i="${i}"]:not(.card)`));
 }
 function tap(a, e) {

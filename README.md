@@ -2,7 +2,7 @@
 
 La crapette de Chicoutimi, contre Paddy. https://modalmadman.github.io/crapette/
 
-Version 2026-12-26.19. For every update, change the version number in both sw.js and index.html (same number).
+Version 2026-12-27.20. For every update, change the version number in both sw.js and index.html (same number).
 
 ## Sounds
 
